@@ -1,0 +1,137 @@
+"""FastAPI authentication routes: register, login, current user, and logout."""
+
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+
+from app.schemas import (
+    AuthResponse,
+    LoginRequest,
+    MessageResponse,
+    RegisterRequest,
+    UserPublic,
+)
+from app.services.auth_service import (
+    AuthValidationError,
+    DuplicateEmailError,
+    InvalidCredentialsError,
+    InvalidSessionError,
+    authenticate_user,
+    get_user_by_token,
+    register_user,
+    revoke_session,
+)
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _extract_bearer_token(authorization: str | None = Header(default=None)) -> str:
+    """Extract the opaque token from an 'Authorization: Bearer <token>' header."""
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authorization header is required.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    parts = authorization.strip().split(" ", 1)
+    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authorization header format. Expected 'Bearer <token>'.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return parts[1].strip()
+
+
+def get_current_user(token: str = Depends(_extract_bearer_token)) -> UserPublic:
+    """Dependency that validates the Bearer token and returns the authenticated user."""
+    try:
+        user_data = get_user_by_token(token)
+    except InvalidSessionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+    return UserPublic(**user_data)
+
+
+@router.post(
+    "/register",
+    response_model=AuthResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(payload: RegisterRequest) -> AuthResponse:
+    """Register a new user account and issue a 24-hour Bearer session."""
+    try:
+        result = register_user(
+            full_name=payload.full_name,
+            email=payload.email,
+            password=payload.password,
+        )
+    except AuthValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except DuplicateEmailError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+
+    return AuthResponse(
+        access_token=result["access_token"],
+        token_type=result["token_type"],
+        expires_at=result["expires_at"],
+        user=UserPublic(**result["user"]),
+    )
+
+
+@router.post("/login", response_model=AuthResponse)
+def login(payload: LoginRequest) -> AuthResponse:
+    """Authenticate an existing user and issue a Bearer session."""
+    try:
+        result = authenticate_user(
+            email=payload.email,
+            password=payload.password,
+            remember_me=payload.remember_me,
+        )
+    except AuthValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    return AuthResponse(
+        access_token=result["access_token"],
+        token_type=result["token_type"],
+        expires_at=result["expires_at"],
+        user=UserPublic(**result["user"]),
+    )
+
+
+@router.get("/me", response_model=UserPublic)
+def read_current_user(current_user: UserPublic = Depends(get_current_user)) -> UserPublic:
+    """Return public profile details for the currently authenticated user."""
+    return current_user
+
+
+@router.post("/logout", response_model=MessageResponse)
+def logout(token: str = Depends(_extract_bearer_token)) -> MessageResponse:
+    """Revoke the active Bearer session on the server."""
+    try:
+        revoke_session(token)
+    except InvalidSessionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
+        ) from exc
+
+    return MessageResponse(message="Logged out successfully.")

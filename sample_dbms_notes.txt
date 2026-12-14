@@ -1,0 +1,97 @@
+DATABASE MANAGEMENT SYSTEMS (DBMS)
+
+1. Introduction
+
+A database is an organized collection of related data stored so that it can be accessed, managed, and updated easily.
+A Database Management System (DBMS) is software that allows users to create, store, retrieve, and manage data in a database.
+Examples of DBMS software include MySQL, PostgreSQL, Oracle Database, Microsoft SQL Server, and SQLite.
+A database system is commonly used in banks, hospitals, schools, railway reservation systems, and online shopping applications.
+
+2. Main Functions of a DBMS
+
+A DBMS provides several important functions for handling data.
+Data definition allows users to define the structure of a database, including tables, columns, and data types.
+Data manipulation allows users to insert, update, delete, and retrieve records.
+A query language such as SQL helps users communicate with relational databases.
+The DBMS also controls access so that only authorized users can view or modify particular information.
+For example, a bank customer can view their own account details, while a bank employee may have permission to perform additional operations.
+
+3. Database Models
+
+A database model describes how data is organized and how relationships between data are represented.
+The hierarchical model organizes records in a tree-like structure with parent-child relationships.
+The network model allows a record to have multiple parent and child relationships.
+The relational model stores data in tables made up of rows and columns.
+In a relational database, a row represents one record and a column represents an attribute.
+The object-oriented model stores data as objects that combine attributes and methods.
+Relational databases are widely used because tables make many types of data easy to organize and query.
+
+4. Keys and Relationships
+
+A primary key is a field, or combination of fields, that uniquely identifies each row in a table.
+A foreign key is a field that refers to a primary key in another table and helps establish a relationship between tables.
+A candidate key is an attribute or set of attributes that can uniquely identify a record.
+For example, a student table may use Student_ID as its primary key.
+The student ID can also appear in an enrollment table as a foreign key.
+These keys help maintain consistency between related tables.
+
+5. SQL Commands
+
+SQL stands for Structured Query Language.
+It is commonly used to define, manipulate, and retrieve data in relational database systems.
+CREATE is a Data Definition Language command used to create database objects such as tables.
+INSERT adds new records to a table, while UPDATE changes existing records.
+DELETE removes selected records from a table.
+SELECT retrieves data that matches specified conditions.
+The WHERE clause filters records, and ORDER BY arranges the returned results.
+For example, a college administrator can use a SELECT query to find students enrolled in a particular department.
+
+6. Normalization
+
+Normalization is the process of organizing database tables to reduce unnecessary data duplication and improve data consistency.
+It divides large tables into smaller related tables according to specific rules called normal forms.
+First Normal Form (1NF) requires each column to contain atomic values and each record to be unique.
+Second Normal Form (2NF) requires the table to be in 1NF and removes partial dependency on a composite candidate key.
+Third Normal Form (3NF) requires the table to be in 2NF and removes transitive dependencies.
+Normalization can reduce update, insertion, and deletion anomalies.
+However, using many separate tables may require additional joins when retrieving information.
+
+7. Transactions and ACID Properties
+
+A transaction is a logical unit of database work that may contain one or more operations.
+For example, transferring money between two bank accounts involves subtracting money from one account and adding it to another.
+A transaction should follow the ACID properties to help maintain reliable data.
+Atomicity means that all operations in a transaction are completed successfully or none of them are applied.
+Consistency ensures that a transaction takes the database from one valid state to another.
+Isolation prevents concurrent transactions from interfering with one another in an unsafe way.
+Durability means that committed changes remain saved even if a system failure occurs afterward.
+These properties are especially important in banking and payment applications.
+
+8. Database Security and Backup
+
+Database security protects stored information from unauthorized access, misuse, modification, or loss.
+Authentication checks the identity of a user before access is granted.
+Authorization determines which actions an authenticated user is allowed to perform.
+Encryption helps protect sensitive information while it is stored or transmitted.
+Regular backups provide copies of database information that can be restored after accidental deletion, hardware failure, or other incidents.
+A hospital, for example, must protect patient records and ensure that authorized medical staff can access the information they need.
+Database administrators should test backup restoration procedures instead of assuming that every backup will work correctly.
+
+9. Advantages and Limitations
+
+A DBMS reduces unnecessary data duplication and makes data sharing easier.
+It can improve data security, support concurrent access, and provide backup and recovery facilities.
+Centralized control also helps organizations maintain consistent information.
+However, DBMS software can require skilled administrators and additional hardware resources.
+A failure in a centralized database system may affect many users at the same time.
+The cost and complexity of a DBMS may be unnecessary for a very small application with simple data requirements.
+
+10. Real-World Example
+
+Consider a college database that stores student, course, and enrollment information.
+The student table stores each student's ID, name, and department.
+The course table stores course IDs, course names, and credits.
+The enrollment table connects students with the courses they have selected.
+A primary key uniquely identifies each student and course, while foreign keys connect the related records.
+When a student enrolls in a course, the system adds an enrollment record and checks that the referenced student and course exist.
+This structure helps the college retrieve student lists, course registrations, and department reports accurately.

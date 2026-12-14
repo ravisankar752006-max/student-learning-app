@@ -1,0 +1,333 @@
+/* Reset, typography scale and small shared utilities. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--outline-variant);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+button {
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---- Typography scale ---- */
+.t-display {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 38px;
+  letter-spacing: -0.4px;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  .t-display {
+    font-size: 48px;
+    line-height: 54px;
+    letter-spacing: -0.75px;
+  }
+}
+.t-headline-lg {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.3px;
+  font-weight: 600;
+}
+.t-headline-md {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+.t-title-lg {
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}
+.t-title-md {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.t-body-lg {
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+}
+.t-body-md {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+}
+.t-body-sm {
+  font-size: 13px;
+  line-height: 19px;
+  letter-spacing: 0.1px;
+  font-weight: 400;
+}
+.t-label-lg {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  font-weight: 500;
+}
+.t-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  font-weight: 500;
+}
+.t-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Colour helpers ---- */
+.c-surface {
+  color: var(--on-surface);
+}
+.c-variant {
+  color: var(--on-surface-variant);
+}
+.c-primary {
+  color: var(--primary);
+}
+
+.balance {
+  text-wrap: balance;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ---- Icon font ---- */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* ---- Shared interactive pieces ---- */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.focus-ring-offset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pure-white), 0 0 0 4px var(--primary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-sm);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--state-change), border-color var(--state-change),
+    color var(--state-change);
+}
+.btn--primary {
+  padding: 10px var(--gutter-lg);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn--primary:hover {
+  background: var(--secondary);
+}
+.btn--secondary {
+  padding: 10px var(--gutter-lg);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface);
+}
+.btn--secondary:hover {
+  border-color: var(--on-surface);
+  background: var(--surface-container-low);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-xs);
+}
+.badge--primary {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.badge--tertiary {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.badge--secondary {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xs);
+  background-color: var(--pure-white);
+  background-size: 100% 100%;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.checkbox:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+.checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pure-white), 0 0 0 4px var(--primary);
+}
+
+.progress {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-high);
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+/* ---- Skip link & Accessibility preferences ---- */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--secondary);
+  color: var(--on-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+html[data-text-size='large'] .t-body-lg {
+  font-size: 18px;
+  line-height: 28px;
+}
+html[data-text-size='large'] .t-body-md {
+  font-size: 16px;
+  line-height: 26px;
+}
+html[data-text-size='large'] .t-body-sm {
+  font-size: 15px;
+  line-height: 22px;
+}
+html[data-high-contrast='true'] :focus-visible {
+  outline: 3px solid var(--secondary) !important;
+  outline-offset: 2px;
+}
