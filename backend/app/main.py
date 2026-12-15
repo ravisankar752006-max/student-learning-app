@@ -1,6 +1,7 @@
 """FastAPI entry point connecting file uploads to the extraction and NLP pipeline."""
 
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 import gc
 import tempfile
@@ -26,6 +27,10 @@ ALLOWED_ORIGINS = [
     "http://localhost:4173",
     "http://127.0.0.1:4173",
 ]
+
+FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN")
+if FRONTEND_ORIGIN:
+    ALLOWED_ORIGINS.append(FRONTEND_ORIGIN)
 
 
 @asynccontextmanager
