@@ -56,6 +56,7 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
           aria-expanded={isOpen}
           aria-controls="sidebar-drawer"
           onClick={onOpen}
+          style={{ borderRadius: '50%' }}
         >
           <Icon name="menu" />
         </button>
@@ -71,7 +72,7 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
               }}
             >
               <span style={{ color: '#172b3a' }}>THE</span>
-              <span style={{ color: '#2c6b9e' }}>LEARNING</span>
+              <span style={{ color: 'var(--primary)' }}>LEARNING</span>
             </span>
             <span
               style={{

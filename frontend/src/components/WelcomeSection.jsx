@@ -56,14 +56,16 @@ export default function WelcomeSection({
   onExploreLibrary,
 }) {
   const firstName = getFirstName(user?.full_name)
-  const greeting = firstName ? `Welcome back, ${firstName}` : 'Welcome back'
+  const hour = new Date().getHours()
+  const timeGreeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const greeting = firstName ? `${timeGreeting}, ${firstName}!` : `${timeGreeting}!`
 
   return (
     <section className="welcome" aria-labelledby="welcome-heading">
       <div className="welcome__top">
-        <div className="welcome__eyebrow">
+        <div className="welcome__eyebrow" style={{ marginBottom: '8px' }}>
           <span className="t-title-md c-surface" style={{ fontSize: '20px', fontWeight: 600 }}>
-            {greeting} <span style={{ color: 'var(--primary)', marginInline: '6px' }}>|</span> The Learning Studio
+            {greeting} <span style={{ marginLeft: '10px' }}>Ready to study?</span>
           </span>
         </div>
 

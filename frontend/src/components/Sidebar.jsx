@@ -22,7 +22,7 @@ function NavLink({ item, isActive, onSelect }) {
         onSelect(item.id)
       }}
     >
-      <Icon name={item.icon} />
+      <Icon name={item.icon} size={22} />
       <span>{item.label}</span>
     </a>
   )
@@ -57,25 +57,26 @@ export default function Sidebar({
               onSelect('home')
             }}
           >
-            <span className="brand-mark brand-mark--md" aria-hidden="true">
-              <LogoMark size={20} />
+            <span className="brand-mark brand-mark--md" aria-hidden="true" style={{ width: '44px', height: '44px' }}>
+              <LogoMark size={26} />
             </span>
             <span className="brand__text" style={{ alignItems: 'center', lineHeight: 1.05 }}>
               <span
                 style={{
-                  fontWeight: 800,
-                  fontSize: '14px',
+                  fontWeight: 900,
+                  fontSize: '17px',
                   letterSpacing: '0.04em',
                   textTransform: 'uppercase',
                 }}
               >
                 <span style={{ color: '#172b3a' }}>THE</span>
-                <span style={{ color: '#2c6b9e' }}>LEARNING</span>
+                <span style={{ color: 'var(--primary)' }}>LEARNING</span>
               </span>
               <span
                 style={{
                   fontFamily: 'var(--font-display)',
-                  fontSize: '10px',
+                  fontSize: '12px',
+                  fontWeight: 600,
                   letterSpacing: '0.12em',
                   color: '#172b3a',
                 }}
@@ -98,20 +99,26 @@ export default function Sidebar({
           {navItems.map((item) => (
             <NavLink key={item.id} item={item} isActive={activeId === item.id} onSelect={onSelect} />
           ))}
-          <div className="nav__sep" role="separator" />
-          <NavLink item={settingsItem} isActive={activeId === settingsItem.id} onSelect={onSelect} />
         </nav>
+
+        <div
+          style={{
+            marginTop: 'auto',
+            padding: '12px 14px',
+            borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--outline-variant)',
+            background: 'var(--surface)',
+          }}
+        >
+          <span className="t-mono c-primary" style={{ fontSize: '11px' }}>QUICK TIP</span>
+          <p className="t-body-sm c-variant" style={{ marginTop: '4px', fontSize: '13px', lineHeight: 1.45 }}>
+            Upload PDF or TXT notes in Notes Summarizer for instant revision sheets.
+          </p>
+        </div>
       </div>
 
       <div className="sidebar__bottom">
-        <div className="profile">
-          <div className="profile__avatar t-title-md" aria-hidden="true">
-            {initials}
-          </div>
-          <div className="profile__text" style={{ justifyContent: 'center' }}>
-            <span className="t-title-md c-surface" style={{ fontSize: '15px' }}>{displayName}</span>
-          </div>
-        </div>
+        <NavLink item={settingsItem} isActive={activeId === settingsItem.id} onSelect={onSelect} />
 
         {onLogout && (
           <button
@@ -119,9 +126,9 @@ export default function Sidebar({
             className="nav__link profile__logout t-label-lg focus-ring"
             onClick={onLogout}
             disabled={isLoggingOut}
-            style={{ color: '#c93b3b' }}
+            style={{ color: '#c93b3b', fontSize: '17px' }}
           >
-            <Icon name="logout" size={18} />
+            <Icon name="logout" size={22} />
             <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
           </button>
         )}

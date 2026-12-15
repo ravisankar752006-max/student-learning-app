@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
 
 export default function SettingsModal({
@@ -9,6 +9,26 @@ export default function SettingsModal({
   highContrastFocus,
   onToggleHighContrast,
 }) {
+  const [summaryMode, setSummaryMode] = useState(
+    () => localStorage.getItem('studio_summary_mode') || 'detailed'
+  )
+  const [pauseGrid, setPauseGrid] = useState(
+    () => localStorage.getItem('studio_pause_grid') === '1'
+  )
+
+  useEffect(() => {
+    const appEl = document.querySelector('.app')
+    if (appEl) {
+      appEl.style.animationPlayState = pauseGrid ? 'paused' : 'running'
+    }
+    localStorage.setItem('studio_pause_grid', pauseGrid ? '1' : '0')
+  }, [pauseGrid])
+
+  const handleSummaryModeChange = (mode) => {
+    setSummaryMode(mode)
+    localStorage.setItem('studio_summary_mode', mode)
+  }
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (event) => {
@@ -80,6 +100,46 @@ export default function SettingsModal({
               onChange={onToggleHighContrast}
             />
           </label>
+
+          <label className="setting-row">
+            <div className="setting-row__text">
+              <span className="t-title-md c-surface">Pause background grid motion</span>
+              <span className="t-body-sm c-variant">
+                Stops the continuous wireframe grid animation for reduced motion.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={pauseGrid}
+              onChange={() => setPauseGrid((prev) => !prev)}
+            />
+          </label>
+
+          <div className="setting-row" style={{ alignItems: 'center' }}>
+            <div className="setting-row__text">
+              <span className="t-title-md c-surface">Default summary depth</span>
+              <span className="t-body-sm c-variant">
+                Choose your preferred format when opening Notes Summarizer.
+              </span>
+            </div>
+            <select
+              value={summaryMode}
+              onChange={(e) => handleSummaryModeChange(e.target.value)}
+              aria-label="Default summary depth"
+              style={{
+                padding: '6px 10px',
+                borderRadius: '8px',
+                border: '1px solid var(--outline-variant)',
+                background: 'var(--surface)',
+                color: 'var(--on-surface)',
+                fontSize: '13px',
+              }}
+            >
+              <option value="short">Short Summary</option>
+              <option value="detailed">Detailed Study Sheet</option>
+            </select>
+          </div>
         </div>
 
         <div className="modal__foot">

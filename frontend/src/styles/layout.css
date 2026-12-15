@@ -3,10 +3,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-image:
-    linear-gradient(to right, rgba(23, 43, 58, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(23, 43, 58, 0.05) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 
 /* ---- Mobile / tablet top bar ---- */
@@ -75,7 +71,7 @@
   bottom: 0;
   left: 0;
   z-index: 50;
-  width: 280px;
+  width: 300px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -102,6 +98,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--outline-variant);
 }
 .brand {
   display: flex;
@@ -149,8 +147,8 @@
   display: flex;
   align-items: center;
   gap: var(--gutter-md);
-  padding: 12px 14px;
-  font-size: 16px;
+  padding: 13px 16px;
+  font-size: 17px;
   border-radius: var(--radius-sm);
   color: var(--on-surface-variant);
   transition: background-color var(--state-change), color var(--state-change);
