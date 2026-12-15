@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
+  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build && rm -rf frontend/node_modules",
   "outputDirectory": "frontend/dist",
   "framework": "vite",
   "functions": {
     "api/index.py": {
       "includeFiles": "backend/app/**",
-      "excludeFiles": "{frontend,sample_notes,.git}/**",
+      "excludeFiles": "{frontend/**,sample_notes/**,.git/**,backend/test_*.py,**/__pycache__/**}",
       "maxDuration": 60
     }
   },
