@@ -5,7 +5,8 @@
   "framework": "vite",
   "functions": {
     "api/index.py": {
-      "includeFiles": "backend/**",
+      "includeFiles": "backend/app/**",
+      "excludeFiles": "{frontend,sample_notes,.git}/**",
       "maxDuration": 60
     }
   },
