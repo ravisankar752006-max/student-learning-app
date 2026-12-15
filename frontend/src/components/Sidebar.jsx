@@ -60,9 +60,28 @@ export default function Sidebar({
             <span className="brand-mark brand-mark--md" aria-hidden="true">
               <LogoMark size={20} />
             </span>
-            <span className="brand__text">
-              <span className="t-title-md c-surface">The Learning</span>
-              <span className="t-label-md c-variant">Studio</span>
+            <span className="brand__text" style={{ alignItems: 'center', lineHeight: 1.05 }}>
+              <span
+                style={{
+                  fontWeight: 800,
+                  fontSize: '14px',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                <span style={{ color: '#172b3a' }}>THE</span>
+                <span style={{ color: '#2c6b9e' }}>LEARNING</span>
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '10px',
+                  letterSpacing: '0.12em',
+                  color: '#172b3a',
+                }}
+              >
+                Studio
+              </span>
             </span>
           </a>
           <button
@@ -89,9 +108,8 @@ export default function Sidebar({
           <div className="profile__avatar t-title-md" aria-hidden="true">
             {initials}
           </div>
-          <div className="profile__text">
-            <span className="t-title-md c-surface">{displayName}</span>
-            <span className="t-body-sm c-variant">{displaySub}</span>
+          <div className="profile__text" style={{ justifyContent: 'center' }}>
+            <span className="t-title-md c-surface" style={{ fontSize: '15px' }}>{displayName}</span>
           </div>
         </div>
 
@@ -101,6 +119,7 @@ export default function Sidebar({
             className="nav__link profile__logout t-label-lg focus-ring"
             onClick={onLogout}
             disabled={isLoggingOut}
+            style={{ color: '#c93b3b' }}
           >
             <Icon name="logout" size={18} />
             <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>

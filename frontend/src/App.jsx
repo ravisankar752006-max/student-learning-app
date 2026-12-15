@@ -302,6 +302,72 @@ export default function App() {
           />
         )
 
+      case 'profile':
+        return (
+          <section className="section" aria-labelledby="user-dashboard-heading" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gutter-lg)' }}>
+            <div className="card" style={{ padding: 'var(--gutter-xl)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--gutter-md)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gutter-md)' }}>
+                <div
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    borderRadius: '50%',
+                    background: 'var(--primary)',
+                    color: '#ffffff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '20px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {(currentUser?.full_name || 'S').slice(0, 2).toUpperCase()}
+                </div>
+                <div>
+                  <span className="t-mono c-primary">USER DASHBOARD</span>
+                  <h1 id="user-dashboard-heading" className="t-headline-md c-surface">
+                    {currentUser?.full_name || 'Student'}
+                  </h1>
+                  <p className="t-body-sm c-variant">{currentUser?.email || 'The Learning Studio'}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn--secondary t-label-md focus-ring"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                style={{ color: '#c93b3b' }}
+              >
+                <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--gutter-md)' }}>
+              <div className="card" style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)' }}>
+                <span className="t-mono c-primary">LIBRARY</span>
+                <h2 className="t-headline-md c-surface" style={{ marginTop: '6px' }}>{uploadedMaterials.length}</h2>
+                <p className="t-body-sm c-variant">Uploaded study materials</p>
+              </div>
+              <div className="card" style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)' }}>
+                <span className="t-mono c-primary">WORKSPACE</span>
+                <h2 className="t-headline-md c-surface" style={{ marginTop: '6px' }}>Active</h2>
+                <p className="t-body-sm c-variant">The Learning Studio</p>
+              </div>
+              <div className="card" style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)' }}>
+                <span className="t-mono c-primary">QUICK ACCESS</span>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
+                  <button type="button" className="btn btn--primary t-label-md" onClick={() => navigateTo('summarizer')}>
+                    Summarize Notes
+                  </button>
+                  <button type="button" className="btn btn--secondary t-label-md" onClick={() => navigateTo('library')}>
+                    My Library
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )
+
       case 'home':
       default:
         return (
@@ -315,24 +381,131 @@ export default function App() {
               onExploreLibrary={() => navigateTo('library')}
             />
 
-            <QuickTools
-              onOpenSummarizer={() => navigateTo('summarizer')}
-              onOpenQuiz={() => navigateTo('quiz')}
-              onExploreConcept={() => navigateTo('concepts')}
-              onOpenPlanner={() => navigateTo('planner')}
-            />
-
-            <NotesSummarizer fileInputRef={fileInputRef} onSummaryReady={handleSummaryReady} />
-
-            <div id="library" className="lower">
-              <ContinueLearning uploadedMaterials={uploadedMaterials} onAddPdf={triggerAddPdf} />
-              <div className="lower__side">
-                <LearningActivity />
-                <UpcomingTasks />
+            <section className="section" aria-labelledby="about-studio-heading" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gutter-lg)' }}>
+              <div className="card" style={{ padding: 'var(--gutter-lg)' }}>
+                <span className="t-mono c-primary">ABOUT THE LEARNING STUDIO</span>
+                <h2 id="about-studio-heading" className="t-headline-md c-surface" style={{ marginTop: '6px' }}>
+                  Your all-in-one academic study workspace.
+                </h2>
+                <p className="t-body-md c-variant" style={{ marginTop: '6px', maxWidth: '780px' }}>
+                  Turn dense PDFs and lecture notes into clear summaries, organize your library, and revise with structured tools.
+                </p>
               </div>
-            </div>
 
-            <AICompanion inputRef={companionInputRef} />
+              <div>
+                <span className="t-mono c-primary">SERVICES WE PROVIDE</span>
+                <h2 className="t-headline-md c-surface" style={{ marginTop: '6px', marginBottom: '14px' }}>
+                  Everything you need to study smarter
+                </h2>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--gutter-md)' }}>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('summarizer')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">01 · SUMMARIZATION</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Notes Summarizer</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Extract short summaries and detailed study sheets from PDF or TXT notes.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('library')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">02 · ORGANIZATION</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>My Library</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Keep all uploaded notes and generated summaries organized in one place.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('quiz')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">03 · RECALL</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Quiz &amp; Practice</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Test your understanding with targeted practice questions.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('concepts')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">04 · CLARITY</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Concept Explorer</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Break down complex topics and connect key definitions.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('planner')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">05 · SCHEDULE</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Study Planner</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Plan revision sessions and track daily study goals.
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    className="card focus-ring"
+                    onClick={() => navigateTo('companion')}
+                    style={{ padding: 'var(--gutter-lg)', borderTop: '2px solid var(--primary)', textAlign: 'left', cursor: 'pointer' }}
+                  >
+                    <span className="t-mono c-primary">06 · GUIDANCE</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>AI Learning Companion</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Ask questions and get instant explanations while you revise.
+                    </p>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <span className="t-mono c-primary">ONBOARDING WORKFLOW</span>
+                <h2 className="t-headline-md c-surface" style={{ marginTop: '6px', marginBottom: '16px' }}>
+                  Three-step study flow
+                </h2>
+                <div className="onboarding-flow">
+                  <div className="card onboarding-step" style={{ padding: 'var(--gutter-lg)', borderLeft: '3px solid var(--primary)' }}>
+                    <span className="onboarding-step__dot" aria-hidden="true">1</span>
+                    <span className="t-mono c-primary">STEP 01 · UPLOAD</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Upload your study notes</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Drop in any PDF or TXT file up to 10 MB from any subject.
+                    </p>
+                  </div>
+                  <div className="card onboarding-step" style={{ padding: 'var(--gutter-lg)', borderLeft: '3px solid var(--primary)' }}>
+                    <span className="onboarding-step__dot" aria-hidden="true">2</span>
+                    <span className="t-mono c-primary">STEP 02 · EXTRACT</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Extract clear structure</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Auto-clean formatting, detect headings, and rank key ideas.
+                    </p>
+                  </div>
+                  <div className="card onboarding-step" style={{ padding: 'var(--gutter-lg)', borderLeft: '3px solid var(--primary)' }}>
+                    <span className="onboarding-step__dot" aria-hidden="true">3</span>
+                    <span className="t-mono c-primary">STEP 03 · REVISE</span>
+                    <h3 className="t-title-md c-surface" style={{ marginTop: '6px' }}>Revise &amp; master</h3>
+                    <p className="t-body-sm c-variant" style={{ marginTop: '4px' }}>
+                      Review short summaries or detailed study sheets anytime.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
           </>
         )
     }
@@ -386,7 +559,15 @@ export default function App() {
         Skip to main content
       </a>
 
-      <MobileTopBar isOpen={drawerOpen} onOpen={() => setDrawerOpen(true)} />
+      <MobileTopBar
+        isOpen={drawerOpen}
+        onOpen={() => setDrawerOpen(true)}
+        activeNav={activeSection}
+        onNavigate={navigateTo}
+        onLogout={handleLogout}
+        isLoggingOut={isLoggingOut}
+        uploadedMaterials={uploadedMaterials}
+      />
 
       {drawerOpen && <div className="backdrop" aria-hidden="true" onClick={closeDrawer} />}
 

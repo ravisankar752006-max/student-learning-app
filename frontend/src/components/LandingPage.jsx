@@ -248,10 +248,6 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                 width: '50px',
                 height: '50px',
                 objectFit: 'contain',
-                borderRadius: '50%',
-                border: '1px solid rgba(166, 209, 242, 0.28)',
-                padding: '3px',
-                boxShadow: '0 0 12px rgba(166, 209, 242, 0.22)',
                 mixBlendMode: 'screen',
               }}
             />
@@ -280,37 +276,49 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             </span>
           </a>
 
-          <nav className="pub-nav__links" aria-label="Public navigation">
-            <a
-              href="#"
-              className="pub-nav__link t-label-lg focus-ring"
-              onClick={(e) => {
+          <nav className="pub-nav__links" aria-label="Public navigation" style={{ flex: 1, maxWidth: '640px', marginInline: 'var(--gutter-md)' }}>
+            <a href="#features" className="pub-nav__link t-label-lg focus-ring">
+              Explore
+            </a>
+            <form
+              onSubmit={(e) => {
                 e.preventDefault()
-                window.scrollTo({ top: 0, behavior: 'smooth' })
+                const el = document.getElementById('features')
+                if (el) el.scrollIntoView({ behavior: 'smooth' })
               }}
+              style={{ flex: 1, display: 'flex', alignItems: 'center', position: 'relative' }}
             >
-              Home
-            </a>
-            <a href="#features" className="pub-nav__link t-label-lg focus-ring">
-              Features
-            </a>
-            <a href="#features" className="pub-nav__link t-label-lg focus-ring">
-              Smart Summaries
-            </a>
+              <span
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '14px',
+                  display: 'inline-flex',
+                  color: 'rgba(245, 243, 237, 0.55)',
+                  pointerEvents: 'none',
+                }}
+              >
+                <Icon name="search" size={16} />
+              </span>
+              <input
+                type="search"
+                placeholder="Search notes, topics, or tools..."
+                aria-label="Search notes, topics, or tools"
+                style={{
+                  width: '100%',
+                  padding: '8px 16px 8px 38px',
+                  borderRadius: '999px',
+                  border: '1px solid rgba(245, 243, 237, 0.2)',
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  color: '#f5f3ed',
+                  fontSize: '14px',
+                  outline: 'none',
+                }}
+              />
+            </form>
             <a href="#how-it-works" className="pub-nav__link t-label-lg focus-ring">
               How It Works
             </a>
-            <a href="#how-it-works" className="pub-nav__link t-label-lg focus-ring">
-              Revision Sheets
-            </a>
-            <button
-              type="button"
-              className="pub-nav__link t-label-lg focus-ring"
-              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-              onClick={handleOpenSignup}
-            >
-              Upload Notes
-            </button>
             <button
               type="button"
               className="pub-nav__link t-label-lg focus-ring"
@@ -609,10 +617,6 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                 width: '40px',
                 height: '40px',
                 objectFit: 'contain',
-                borderRadius: '50%',
-                border: '1px solid rgba(166, 209, 242, 0.28)',
-                padding: '2px',
-                boxShadow: '0 0 10px rgba(166, 209, 242, 0.2)',
                 mixBlendMode: 'screen',
               }}
             />

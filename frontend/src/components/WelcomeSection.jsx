@@ -62,21 +62,11 @@ export default function WelcomeSection({
     <section className="welcome" aria-labelledby="welcome-heading">
       <div className="welcome__top">
         <div className="welcome__eyebrow">
-          <span className="dot dot--amber" aria-hidden="true" />
-          <span className="t-label-md c-variant">{greeting} · The Learning Studio</span>
+          <span className="t-title-md c-surface" style={{ fontSize: '20px', fontWeight: 600 }}>
+            {greeting} <span style={{ color: 'var(--primary)', marginInline: '6px' }}>|</span> The Learning Studio
+          </span>
         </div>
 
-        {onLogout && (
-          <button
-            type="button"
-            className="btn btn--secondary welcome__logout t-label-md focus-ring"
-            onClick={onLogout}
-            disabled={isLoggingOut}
-          >
-            <Icon name="logout" size={16} />
-            <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
-          </button>
-        )}
       </div>
 
       <div className="welcome__grid">
@@ -86,7 +76,7 @@ export default function WelcomeSection({
           </h1>
 
           <p className="t-body-lg c-variant welcome__lead">
-            Your ideas, study materials and learning tools — all in one place.
+            Your ideas, study materials and learning tools - all in one place.
           </p>
 
           <div className="welcome__actions">
@@ -115,8 +105,6 @@ export default function WelcomeSection({
             </button>
           </div>
         </div>
-
-        <TodaysFocus />
       </div>
     </section>
   )

@@ -103,28 +103,28 @@ button {
 }
 .t-title-md {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 22px;
   font-weight: 600;
 }
 .t-body-lg {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 26px;
   font-weight: 400;
 }
 .t-body-md {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 22px;
   font-weight: 400;
 }
 .t-body-sm {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 19px;
   letter-spacing: 0.1px;
   font-weight: 400;
 }
 .t-label-lg {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 20px;
   letter-spacing: 0.1px;
   font-weight: 500;
@@ -137,7 +137,7 @@ button {
 }
 .t-mono {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 18px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -308,7 +308,7 @@ button {
   background: var(--secondary);
   color: var(--on-secondary);
   border-radius: var(--radius-sm);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 .skip-link:focus {
@@ -320,11 +320,11 @@ html[data-text-size='large'] .t-body-lg {
   line-height: 28px;
 }
 html[data-text-size='large'] .t-body-md {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 26px;
 }
 html[data-text-size='large'] .t-body-sm {
-  font-size: 15px;
+  font-size: 17px;
   line-height: 22px;
 }
 html[data-high-contrast='true'] :focus-visible {

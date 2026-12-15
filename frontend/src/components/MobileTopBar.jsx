@@ -1,25 +1,331 @@
+import { useState } from 'react'
 import Icon from './Icon.jsx'
 import LogoMark from './LogoMark.jsx'
 
-export default function MobileTopBar({ isOpen, onOpen }) {
+const SEARCHABLE_SECTIONS = [
+  { id: 'home', label: 'Home', keywords: 'home overview services workflow' },
+  { id: 'library', label: 'My Library', keywords: 'library notes pdf files materials' },
+  { id: 'summarizer', label: 'Notes Summarizer', keywords: 'summarize summary pdf txt upload' },
+  { id: 'quiz', label: 'Quiz & Practice', keywords: 'quiz practice test questions' },
+  { id: 'concepts', label: 'Concept Explorer', keywords: 'concept explorer definitions' },
+  { id: 'planner', label: 'Study Planner', keywords: 'planner schedule tasks' },
+  { id: 'companion', label: 'AI Learning Companion', keywords: 'ai bot chat doubt' },
+  { id: 'profile', label: 'User Dashboard', keywords: 'profile account user details' },
+]
+
+export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMaterials = [] }) {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activePopover, setActivePopover] = useState(null) // 'notifications' | 'chat' | null
+  const [doubtInput, setDoubtInput] = useState('')
+  const [chatMessages, setChatMessages] = useState([
+    { role: 'bot', text: 'Hi! Ask me any study doubt or concept question and I will help clarify it.' },
+  ])
+
+  const trimmedQuery = searchQuery.trim().toLowerCase()
+  const sectionMatches = trimmedQuery
+    ? SEARCHABLE_SECTIONS.filter(
+        (s) => s.label.toLowerCase().includes(trimmedQuery) || s.keywords.includes(trimmedQuery)
+      )
+    : []
+  const materialMatches = trimmedQuery
+    ? uploadedMaterials.filter((m) => (m.title || m.filename || '').toLowerCase().includes(trimmedQuery))
+    : []
+
+  const handleSendDoubt = (e) => {
+    e.preventDefault()
+    const q = doubtInput.trim()
+    if (!q) return
+    setChatMessages((prev) => [
+      ...prev,
+      { role: 'user', text: q },
+      {
+        role: 'bot',
+        text: `Great question about "${q}". Tip: Upload your related PDF in Notes Summarizer to extract key definitions, or break it down step-by-step in Concept Explorer.`,
+      },
+    ])
+    setDoubtInput('')
+  }
+
   return (
     <header className="topbar">
-      <div className="topbar__brand">
-        <span className="brand-mark brand-mark--sm" aria-hidden="true">
-          <LogoMark size={18} />
-        </span>
-        <span className="t-title-md c-surface">The Learning Studio</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label="Open navigation menu"
+          aria-expanded={isOpen}
+          aria-controls="sidebar-drawer"
+          onClick={onOpen}
+        >
+          <Icon name="menu" />
+        </button>
+
+        <div className="topbar__brand">
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.05 }}>
+            <span
+              style={{
+                fontWeight: 900,
+                fontSize: '17px',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+              }}
+            >
+              <span style={{ color: '#172b3a' }}>THE</span>
+              <span style={{ color: '#2c6b9e' }}>LEARNING</span>
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '12px',
+                fontWeight: 600,
+                letterSpacing: '0.12em',
+                color: '#172b3a',
+              }}
+            >
+              Studio
+            </span>
+          </span>
+        </div>
       </div>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label="Open navigation menu"
-        aria-expanded={isOpen}
-        aria-controls="sidebar-drawer"
-        onClick={onOpen}
-      >
-        <Icon name="menu" />
-      </button>
+
+      {onNavigate && (
+        <div style={{ flex: 1, maxWidth: '520px', marginInline: 'var(--gutter-md)', display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (sectionMatches.length > 0) {
+                onNavigate(sectionMatches[0].id)
+                setSearchQuery('')
+              } else if (materialMatches.length > 0) {
+                onNavigate('library')
+                setSearchQuery('')
+              }
+            }}
+            style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center' }}
+          >
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: '12px',
+                display: 'inline-flex',
+                color: 'var(--on-surface-variant)',
+                pointerEvents: 'none',
+              }}
+            >
+              <Icon name="search" size={15} />
+            </span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search Dashboard"
+              aria-label="Search Dashboard"
+              style={{
+                width: '100%',
+                padding: '8px 36px 8px 34px',
+                borderRadius: '999px',
+                border: '1px solid var(--outline-variant)',
+                background: 'var(--surface-container)',
+                color: 'var(--on-surface)',
+                fontSize: '13px',
+                outline: 'none',
+              }}
+            />
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                right: '12px',
+                display: 'inline-flex',
+                color: 'var(--on-surface-variant)',
+                pointerEvents: 'none',
+              }}
+            >
+              <Icon name="tune" size={15} />
+            </span>
+
+            {trimmedQuery && (
+              <div
+                className="card"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  left: 0,
+                  right: 0,
+                  padding: '8px',
+                  zIndex: 60,
+                  boxShadow: '0 8px 24px rgba(23, 43, 58, 0.14)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                }}
+              >
+                {sectionMatches.length === 0 && materialMatches.length === 0 ? (
+                  <span className="t-body-sm c-variant" style={{ padding: '6px 8px' }}>
+                    No results for "{searchQuery}"
+                  </span>
+                ) : (
+                  <>
+                    {sectionMatches.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          onNavigate(item.id)
+                          setSearchQuery('')
+                        }}
+                        className="nav__link t-body-sm"
+                        style={{ width: '100%', textAlign: 'left', padding: '6px 10px', fontSize: '13px' }}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                    {materialMatches.map((mat, idx) => (
+                      <button
+                        key={mat.id || idx}
+                        type="button"
+                        onClick={() => {
+                          onNavigate('library')
+                          setSearchQuery('')
+                        }}
+                        className="nav__link t-body-sm"
+                        style={{ width: '100%', textAlign: 'left', padding: '6px 10px', fontSize: '13px' }}
+                      >
+                        📄 {mat.title || mat.filename}
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            )}
+          </form>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative' }}>
+            <button
+              type="button"
+              className="icon-btn focus-ring"
+              aria-label="Doubt Clarification Bot"
+              onClick={() => setActivePopover((p) => (p === 'chat' ? null : 'chat'))}
+              style={{ borderRadius: '50%' }}
+            >
+              <Icon name="chat" size={18} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn focus-ring"
+              aria-label="Progress Notifications"
+              onClick={() => setActivePopover((p) => (p === 'notifications' ? null : 'notifications'))}
+              style={{ borderRadius: '50%' }}
+            >
+              <Icon name="notifications" size={18} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn focus-ring"
+              aria-label="User Dashboard"
+              onClick={() => {
+                setActivePopover(null)
+                onNavigate('profile')
+              }}
+              style={{
+                borderRadius: '50%',
+                background: 'var(--primary)',
+                color: '#ffffff',
+                fontWeight: 700,
+                fontSize: '13px',
+                border: 'none',
+              }}
+            >
+              <Icon name="person" size={18} />
+            </button>
+
+            {activePopover === 'notifications' && (
+              <div
+                className="card"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  width: '300px',
+                  padding: '14px',
+                  zIndex: 60,
+                  boxShadow: '0 8px 24px rgba(23, 43, 58, 0.16)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                <span className="t-mono c-primary">PROGRESS NOTIFICATIONS</span>
+                <div className="t-body-sm c-surface">
+                  📚 You have <strong>{uploadedMaterials.length}</strong> study material{uploadedMaterials.length === 1 ? '' : 's'} in your library.
+                </div>
+                <div className="t-body-sm c-variant">
+                  {uploadedMaterials.length > 0
+                    ? 'Great progress! Open My Library to review your latest summaries.'
+                    : 'Upload your first PDF or TXT note in Notes Summarizer to start tracking progress.'}
+                </div>
+              </div>
+            )}
+
+            {activePopover === 'chat' && (
+              <div
+                className="card"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  width: '320px',
+                  padding: '14px',
+                  zIndex: 60,
+                  boxShadow: '0 8px 24px rgba(23, 43, 58, 0.16)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                }}
+              >
+                <span className="t-mono c-primary">DOUBT CLARIFICATION BOT</span>
+                <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  {chatMessages.map((msg, i) => (
+                    <div
+                      key={i}
+                      className="t-body-sm"
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: '8px',
+                        background: msg.role === 'user' ? 'var(--primary)' : 'var(--surface-container)',
+                        color: msg.role === 'user' ? '#ffffff' : 'var(--on-surface)',
+                        alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                        maxWidth: '90%',
+                      }}
+                    >
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
+                <form onSubmit={handleSendDoubt} style={{ display: 'flex', gap: '6px' }}>
+                  <input
+                    type="text"
+                    value={doubtInput}
+                    onChange={(e) => setDoubtInput(e.target.value)}
+                    placeholder="Ask a doubt..."
+                    style={{
+                      flex: 1,
+                      padding: '6px 10px',
+                      borderRadius: '8px',
+                      border: '1px solid var(--outline-variant)',
+                      fontSize: '13px',
+                    }}
+                  />
+                  <button type="submit" className="btn btn--primary t-label-md" style={{ padding: '6px 12px' }}>
+                    Send
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   )
 }
