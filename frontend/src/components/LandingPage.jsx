@@ -89,7 +89,6 @@ const FEATURE_DEAL_CARDS = FEATURES.map((feature) => ({
         <ul className="cd-feature-face__points">
           {feature.points.map((point) => (
             <li key={point} className="cd-feature-face__point">
-              <span className="dot dot--green" aria-hidden="true" />
               <span>{point}</span>
             </li>
           ))}
@@ -238,24 +237,88 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
 
       {/* Navigation bar */}
       <header className="pub-nav">
-        <div className="pub-container pub-nav__inner">
+        <div className="pub-nav__inner">
           <a href="#top" className="brand focus-ring">
-            <span className="brand-mark brand-mark--md" aria-hidden="true">
-              <LogoMark size={20} />
-            </span>
-            <span className="brand__text">
-              <span className="t-title-md c-surface">The Learning</span>
-              <span className="t-label-md c-variant">Studio</span>
+            <img
+              src="/logo.jpg"
+              alt=""
+              width={50}
+              height={50}
+              style={{
+                width: '50px',
+                height: '50px',
+                objectFit: 'contain',
+                borderRadius: '50%',
+                border: '1px solid rgba(166, 209, 242, 0.28)',
+                padding: '3px',
+                boxShadow: '0 0 12px rgba(166, 209, 242, 0.22)',
+                mixBlendMode: 'screen',
+              }}
+            />
+            <span className="brand__text" style={{ alignItems: 'center', lineHeight: 1.05 }}>
+              <span
+                style={{
+                  fontWeight: 800,
+                  fontSize: '15px',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                <span style={{ color: '#f5f3ed' }}>THE</span>
+                <span style={{ color: '#a6d1f2' }}>LEARNING</span>
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: '11px',
+                  letterSpacing: '0.12em',
+                  color: '#f5f3ed',
+                }}
+              >
+                Studio
+              </span>
             </span>
           </a>
 
           <nav className="pub-nav__links" aria-label="Public navigation">
+            <a
+              href="#"
+              className="pub-nav__link t-label-lg focus-ring"
+              onClick={(e) => {
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              Home
+            </a>
             <a href="#features" className="pub-nav__link t-label-lg focus-ring">
               Features
+            </a>
+            <a href="#features" className="pub-nav__link t-label-lg focus-ring">
+              Smart Summaries
             </a>
             <a href="#how-it-works" className="pub-nav__link t-label-lg focus-ring">
               How It Works
             </a>
+            <a href="#how-it-works" className="pub-nav__link t-label-lg focus-ring">
+              Revision Sheets
+            </a>
+            <button
+              type="button"
+              className="pub-nav__link t-label-lg focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+              onClick={handleOpenSignup}
+            >
+              Upload Notes
+            </button>
+            <button
+              type="button"
+              className="pub-nav__link t-label-lg focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+              onClick={handleOpenLogin}
+            >
+              Study Library
+            </button>
           </nav>
 
           <div className="pub-nav__actions">
@@ -289,11 +352,29 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
         {mobileMenuOpen && (
           <div className="pub-nav__mobile" aria-label="Mobile navigation">
             <a
+              href="#"
+              className="pub-nav__mobile-link t-label-lg focus-ring"
+              onClick={(e) => {
+                e.preventDefault()
+                setMobileMenuOpen(false)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              Home
+            </a>
+            <a
               href="#features"
               className="pub-nav__mobile-link t-label-lg focus-ring"
               onClick={() => setMobileMenuOpen(false)}
             >
               Features
+            </a>
+            <a
+              href="#features"
+              className="pub-nav__mobile-link t-label-lg focus-ring"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Smart Summaries
             </a>
             <a
               href="#how-it-works"
@@ -302,6 +383,35 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             >
               How It Works
             </a>
+            <a
+              href="#how-it-works"
+              className="pub-nav__mobile-link t-label-lg focus-ring"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Revision Sheets
+            </a>
+            <button
+              type="button"
+              className="pub-nav__mobile-link t-label-lg focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
+              onClick={() => {
+                setMobileMenuOpen(false)
+                handleOpenSignup()
+              }}
+            >
+              Upload Notes
+            </button>
+            <button
+              type="button"
+              className="pub-nav__mobile-link t-label-lg focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}
+              onClick={() => {
+                setMobileMenuOpen(false)
+                handleOpenLogin()
+              }}
+            >
+              Study Library
+            </button>
             <div className="pub-nav__mobile-actions">
               <button
                 type="button"
@@ -333,7 +443,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                   params={PLANET_PARAMS}
                   interactive={false}
                   shatter={false}
-                  renderScale={0.85}
+                  renderScale={0.6}
                   scrollProgressRef={scrollProgressRef}
                 />
               </Suspense>
@@ -342,8 +452,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
 
             <div ref={heroRef} className="pub-scroll-hero">
               <div className="pub-hero__eyebrow">
-                <span className="dot dot--amber" aria-hidden="true" />
-                <span className="t-mono pub-hero__eyebrow-text">THE LEARNING STUDIO · STUDY WORKSPACE</span>
+                <span className="t-mono c-primary pub-hero__eyebrow-text">THE LEARNING STUDIO — ACADEMIC COMPANION</span>
               </div>
 
               <h1 id="pub-hero-heading" className="pub-hero__title balance">
@@ -408,54 +517,24 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
         <section id="features" className="pub-capabilities" aria-labelledby="features-heading">
           <div className="pub-container pub-capabilities__head">
             <span className="t-mono c-primary">WORKSPACE CAPABILITIES</span>
-            <ScrollFloat
-              id="features-heading"
-              effect="float"
-              splitBy="chars"
-              direction="up"
-              order="start"
-              fromColor="#4b8f83"
-              animationDuration={1}
-              ease="back.inOut(2)"
-              scrollStart="top bottom-=5%"
-              scrollEnd="center center"
-              stagger={0.022}
-              distance={100}
-              stretch={2.0}
-              smoothing={0.15}
-              containerClassName="pub-capabilities__title"
-              textClassName="c-surface"
-            >
+            <h2 id="features-heading" className="pub-capabilities__title t-display c-surface balance">
               Built around how students actually read and revise.
-            </ScrollFloat>
+            </h2>
             <p className="t-body-lg c-variant pub-capabilities__lead">
               Every tool in The Learning Studio is designed to reduce friction between raw course
               materials and lasting comprehension.
             </p>
           </div>
 
-          <CardDeal
-            cards={FEATURE_DEAL_CARDS}
-            columns={3}
-            aspect={1.04}
-            radius={16}
-            length={1.85}
-            tint="#4b8f83"
-            tintInk="#050a14"
-            curl={85}
-            headroom={0.08}
-            footroom={0.06}
-          >
-            <div className="cd-backdrop" aria-hidden="true" />
-            <div
-              className="cd-bloom"
-              aria-hidden="true"
-              style={{
-                opacity: 'calc(0.08 + var(--form) * 0.82)',
-                translate: '0 calc((1 - var(--form)) * 14svh)',
-              }}
-            />
-          </CardDeal>
+          <div className="pub-container">
+            <div className="pub-features-grid">
+              {FEATURE_DEAL_CARDS.map((card, idx) => (
+                <div key={idx} className="pub-features-grid__item">
+                  {card.content}
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* How It Works section */}
@@ -463,18 +542,9 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
           <div className="pub-container">
             <div className="pub-section__head">
               <span className="t-mono c-primary">HOW IT WORKS</span>
-              <h2 id="how-heading" className="sr-only">
+              <h2 id="how-heading" className="t-display c-surface balance">
                 From raw notes to structured study sheets in three steps.
               </h2>
-              <TextFadeIn
-                by="word"
-                duration={0.55}
-                staggerDelay={0.055}
-                className="t-display c-surface balance"
-                aria-hidden="true"
-              >
-                From raw notes to structured study sheets in three steps.
-              </TextFadeIn>
             </div>
 
             <ol className="pub-steps">
@@ -482,15 +552,9 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                 <li key={item.step} className="pub-step">
                   <span className="t-mono pub-step__num">{item.step}</span>
                   <h3 className="t-headline-md c-surface">{item.title}</h3>
-                  <TextFadeIn
-                    by="word"
-                    duration={0.45}
-                    delay={0.1 + idx * 0.08}
-                    staggerDelay={0.02}
-                    className="t-body-md c-variant"
-                  >
+                  <p className="t-body-md c-variant">
                     {item.description}
-                  </TextFadeIn>
+                  </p>
                 </li>
               ))}
             </ol>
@@ -536,20 +600,59 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
       <footer className="pub-footer">
         <div className="pub-container pub-footer__inner">
           <div className="pub-footer__brand">
-            <span className="brand-mark brand-mark--sm" aria-hidden="true">
-              <LogoMark size={18} />
-            </span>
+            <img
+              src="/logo.jpg"
+              alt=""
+              width={40}
+              height={40}
+              style={{
+                width: '40px',
+                height: '40px',
+                objectFit: 'contain',
+                borderRadius: '50%',
+                border: '1px solid rgba(166, 209, 242, 0.28)',
+                padding: '2px',
+                boxShadow: '0 0 10px rgba(166, 209, 242, 0.2)',
+                mixBlendMode: 'screen',
+              }}
+            />
             <span className="t-title-md c-surface">The Learning Studio</span>
-            <span className="t-body-sm c-variant">· Editorial Study Workspace</span>
+            <span className="t-body-sm c-variant">— Academic Companion · © 2026</span>
           </div>
 
           <div className="pub-footer__links">
+            <a
+              href="#"
+              className="t-body-sm c-variant pub-footer__link focus-ring"
+              onClick={(e) => {
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              Home
+            </a>
             <a href="#features" className="t-body-sm c-variant pub-footer__link focus-ring">
               Features
             </a>
             <a href="#how-it-works" className="t-body-sm c-variant pub-footer__link focus-ring">
               How It Works
             </a>
+            <button
+              type="button"
+              className="t-body-sm c-variant pub-footer__link focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              onClick={handleOpenSignup}
+            >
+              Upload Notes
+            </button>
+            <button
+              type="button"
+              className="t-body-sm c-variant pub-footer__link focus-ring"
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              onClick={handleOpenLogin}
+            >
+              Study Library
+            </button>
           </div>
         </div>
       </footer>
