@@ -6,10 +6,14 @@ from pathlib import Path
 import sqlite3
 from typing import Iterator
 
-DEFAULT_DB_PATH = (
-    Path(__file__).resolve().parent.parent.parent / "data" / "learning_studio.db"
-)
 DB_PATH_ENV_VAR = "LEARNING_STUDIO_DB_PATH"
+
+if os.getenv("VERCEL"):
+    DEFAULT_DB_PATH = Path("/tmp/learning_studio.db")
+else:
+    DEFAULT_DB_PATH = (
+        Path(__file__).resolve().parent.parent.parent / "data" / "learning_studio.db"
+    )
 
 
 def get_db_path(db_path: Path | str | None = None) -> Path:
