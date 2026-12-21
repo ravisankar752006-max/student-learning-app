@@ -10,6 +10,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes_auth import router as auth_router
+from app.routes_studio import router as studio_router
 from app.schemas import HealthResponse, SummaryResponse
 from app.services.auth_db import init_auth_db
 from app.services.pdf_extractor import extract_text_from_pdf
@@ -57,6 +58,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(studio_router)
 
 
 async def _read_upload_with_limit(upload_file: UploadFile, max_bytes: int) -> bytes:

@@ -1,24 +1,6 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import LogoMark from './LogoMark.jsx'
+import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
-import ScrollFloat from './ScrollFloat.jsx'
-import { CardDeal } from './ui/card-deal.tsx'
-import { TextFadeIn } from './ui/text-fade-in.tsx'
-
-// three.js is lazy-loaded so only the public landing page pays for it.
-const AsteroidBeltPlanet = lazy(() => import('./ui/asteroid-belt-planet.tsx'))
-
-// Lighter than the defaults: fewer rocks/dust, matched to unified Dark Space palette.
-const PLANET_PARAMS = {
-  background: '#050a14',
-  ink: '#f2f0ea',
-  rocks: 2600,
-  dust: 0.5,
-  stars: 0.9,
-  center: [0.68, 0.5],
-  size: 0.9,
-  stippleSize: 1.1,
-}
+import LaptopScrollScene from './LaptopScrollScene.jsx'
 
 function clamp(v, min, max) {
   return v < min ? min : v > max ? max : v
@@ -276,57 +258,37 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             </span>
           </a>
 
-          <nav className="pub-nav__links" aria-label="Public navigation" style={{ flex: 1, maxWidth: '640px', marginInline: 'var(--gutter-md)' }}>
-            <a href="#features" className="pub-nav__link t-label-lg focus-ring">
-              Explore
-            </a>
-            <form
-              onSubmit={(e) => {
+          <nav className="pub-nav__links" aria-label="Primary navigation">
+            <a
+              href="#features"
+              className="pub-nav__link t-label-lg focus-ring"
+              onClick={(e) => {
                 e.preventDefault()
                 const el = document.getElementById('features')
-                if (el) el.scrollIntoView({ behavior: 'smooth' })
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  el.setAttribute('tabindex', '-1')
+                  el.focus({ preventScroll: true })
+                }
               }}
-              style={{ flex: 1, display: 'flex', alignItems: 'center', position: 'relative' }}
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  left: '14px',
-                  display: 'inline-flex',
-                  color: 'rgba(245, 243, 237, 0.55)',
-                  pointerEvents: 'none',
-                }}
-              >
-                <Icon name="search" size={16} />
-              </span>
-              <input
-                type="search"
-                placeholder="Search notes, topics, or tools..."
-                aria-label="Search notes, topics, or tools"
-                style={{
-                  width: '100%',
-                  padding: '8px 16px 8px 38px',
-                  borderRadius: '999px',
-                  border: '1px solid rgba(245, 243, 237, 0.2)',
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  color: '#f5f3ed',
-                  fontSize: '14px',
-                  outline: 'none',
-                }}
-              />
-            </form>
-            <a href="#how-it-works" className="pub-nav__link t-label-lg focus-ring">
+              Explore
+            </a>
+            <a
+              href="#how-it-works"
+              className="pub-nav__link t-label-lg focus-ring"
+              onClick={(e) => {
+                e.preventDefault()
+                const el = document.getElementById('how-it-works')
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  el.setAttribute('tabindex', '-1')
+                  el.focus({ preventScroll: true })
+                }
+              }}
+            >
               How It Works
             </a>
-            <button
-              type="button"
-              className="pub-nav__link t-label-lg focus-ring"
-              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-              onClick={handleOpenLogin}
-            >
-              Study Library
-            </button>
           </nav>
 
           <div className="pub-nav__actions">
@@ -441,20 +403,11 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
       </header>
 
       <main id="landing-main" tabIndex={-1}>
-        {/* Scroll-driven Asteroid Belt Planet showcase */}
+        {/* Scroll-driven Boy on Laptop showcase */}
         <section id="top" ref={trackRef} className="pub-track" aria-labelledby="pub-hero-heading">
           <div className="pub-stage">
             <div className="pub-hero__bg" aria-hidden="true">
-              <Suspense fallback={null}>
-                <AsteroidBeltPlanet
-                  height="100%"
-                  params={PLANET_PARAMS}
-                  interactive={false}
-                  shatter={false}
-                  renderScale={0.6}
-                  scrollProgressRef={scrollProgressRef}
-                />
-              </Suspense>
+              <LaptopScrollScene scrollProgressRef={scrollProgressRef} />
             </div>
             <div className="pub-hero__scrim" aria-hidden="true" />
 
@@ -556,7 +509,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             </div>
 
             <ol className="pub-steps">
-              {STEPS.map((item, idx) => (
+              {STEPS.map((item) => (
                 <li key={item.step} className="pub-step">
                   <span className="t-mono pub-step__num">{item.step}</span>
                   <h3 className="t-headline-md c-surface">{item.title}</h3>

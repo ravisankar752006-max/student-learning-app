@@ -77,19 +77,21 @@ function SummarizerCard({ onActivate }) {
 
 function QuizCard({ onActivate }) {
   return (
-    <ToolCard name="Quiz & Practice" className="span-5 tool-card--stack" onActivate={onActivate}>
+    <ToolCard name="AI Quiz & Studio" className="span-5 tool-card--stack" onActivate={onActivate}>
       <div className="tool-card__body">
         <div className="tool-card__row">
           <div className="icon-box badge--tertiary">
-            <Icon name="quiz" />
+            <Icon name="auto_awesome" />
           </div>
-          <span className="badge badge--tertiary t-label-md tabular">12 questions ready</span>
+          <span className="badge badge--tertiary t-label-md">AI + Quiz Combined</span>
         </div>
-        <h3 className="t-headline-md c-surface">Quiz &amp; Practice</h3>
-        <p className="t-body-md c-variant">Test your understanding and strengthen what you&rsquo;ve learned.</p>
+        <h3 className="t-headline-md c-surface">AI Quiz &amp; Studio</h3>
+        <p className="t-body-md c-variant">
+          Ask questions about your notes, generate interactive MCQs, and review explanations in one session.
+        </p>
       </div>
       <div className="tool-card__footer">
-        <span className="t-body-sm c-variant">Active recall · OS &amp; DBMS</span>
+        <span className="t-body-sm c-variant">Grounded Q&amp;A · Instant Grading</span>
         <Icon name="arrow_forward" size={18} className="c-primary" />
       </div>
     </ToolCard>

@@ -1,14 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import MobileTopBar from './components/MobileTopBar.jsx'
-import WelcomeSection from './components/WelcomeSection.jsx'
 import LandingScene from './components/LandingScene.jsx'
-import QuickTools from './components/QuickTools.jsx'
-import NotesSummarizer from './components/NotesSummarizer.jsx'
-import ContinueLearning from './components/ContinueLearning.jsx'
-import LearningActivity from './components/LearningActivity.jsx'
-import UpcomingTasks from './components/UpcomingTasks.jsx'
-import AICompanion from './components/AICompanion.jsx'
 import SettingsModal from './components/SettingsModal.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
@@ -19,7 +12,7 @@ import {
   LibraryView,
   PlannedWorkspaceView,
   StudyPlannerView,
-  AICompanionView,
+  InteractiveStudioView,
 } from './components/WorkspaceViews.jsx'
 import { fetchCurrentUser, getStoredAuthToken, logoutUser } from './api/authApi.js'
 
@@ -77,6 +70,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [uploadedMaterials, setUploadedMaterials] = useState([])
+  const [studioSession, setStudioSession] = useState(null)
   const [largeText, setLargeText] = useState(() => localStorage.getItem('studio_large_text') === '1')
   const [highContrastFocus, setHighContrastFocus] = useState(
     () => localStorage.getItem('studio_high_contrast') === '1',
@@ -188,6 +182,7 @@ export default function App() {
     } finally {
       setCurrentUser(null)
       setUploadedMaterials([])
+      setStudioSession(null)
       setSettingsOpen(false)
       setDrawerOpen(false)
       setActiveSection('home')
@@ -210,7 +205,7 @@ export default function App() {
     if (window.innerWidth < DESKTOP_BREAKPOINT) closeDrawer()
     window.scrollTo({ top: 0, behavior: 'auto' })
 
-    if (sectionId === 'companion') {
+    if (sectionId === 'studio') {
       setTimeout(() => companionInputRef.current?.focus(), 100)
     }
   }
@@ -266,15 +261,14 @@ export default function App() {
           />
         )
 
+      case 'studio':
       case 'quiz':
+      case 'companion':
         return (
-          <PlannedWorkspaceView
-            workspaceLabel="Quiz & Practice"
-            icon="quiz"
-            title="Quiz & Practice"
-            description="Practice questions and active-recall checks based on your study materials."
-            plannedDetail="Quiz & Practice is planned for an upcoming stage of The Learning Studio. You can already upload PDF or TXT notes in the Notes Summarizer to generate concise short and detailed study summaries."
-            onOpenSummarizer={() => navigateTo('summarizer')}
+          <InteractiveStudioView
+            session={studioSession}
+            onSessionChange={setStudioSession}
+            inputRef={companionInputRef}
             onBackHome={() => navigateTo('home')}
           />
         )
@@ -294,14 +288,6 @@ export default function App() {
 
       case 'planner':
         return <StudyPlannerView onBackHome={() => navigateTo('home')} />
-
-      case 'companion':
-        return (
-          <AICompanionView
-            inputRef={companionInputRef}
-            onBackHome={() => navigateTo('home')}
-          />
-        )
 
       case 'profile':
         return (
@@ -359,6 +345,9 @@ export default function App() {
                 <div style={{ display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn--primary t-label-md" onClick={() => navigateTo('summarizer')}>
                     Summarize Notes
+                  </button>
+                  <button type="button" className="btn btn--secondary t-label-md" onClick={() => navigateTo('studio')}>
+                    AI Quiz &amp; Studio
                   </button>
                   <button type="button" className="btn btn--secondary t-label-md" onClick={() => navigateTo('library')}>
                     My Library

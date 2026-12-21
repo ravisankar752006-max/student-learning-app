@@ -61,3 +61,88 @@ class MessageResponse(BaseModel):
     """Simple status message response (e.g., logout)."""
 
     message: str
+
+
+class StudioAskRequest(BaseModel):
+    """Request body for POST /api/studio/sessions/{session_id}/ask."""
+
+    question: str
+
+
+class StudioQuizRequest(BaseModel):
+    """Request body for POST /api/studio/sessions/{session_id}/quiz."""
+
+    num_questions: int = 5
+    topic: str | None = None
+
+
+class StudioQuizSubmitRequest(BaseModel):
+    """Request body for POST /api/studio/sessions/{session_id}/quiz/{quiz_id}/submit."""
+
+    answers: dict[str, int]
+
+
+class StudioQuizQuestionPublic(BaseModel):
+    """Public MCQ structure sent to the client (never includes correct_index)."""
+
+    id: str
+    prompt: str
+    options: list[str]
+
+
+class StudioQuizFeedbackItem(BaseModel):
+    """Per-question grading feedback returned after quiz submission."""
+
+    question_id: str
+    prompt: str
+    selected_index: int | None
+    selected_option: str | None
+    correct_index: int
+    correct_option: str
+    is_correct: bool
+    explanation: str
+
+
+class StudioSessionResponse(BaseModel):
+    """Response model for creating or retrieving a Learning Studio session."""
+
+    session_id: str
+    filename: str
+    file_type: str
+    total_sentences: int
+    unique_sentences: int
+    key_topics: list[str]
+    short_summary: str
+    messages: list[dict]
+
+
+class StudioAskResponse(BaseModel):
+    """Response model for grounded Q&A inside a Learning Studio session."""
+
+    session_id: str
+    answer: str
+    supporting_sentences: list[str]
+    found_in_notes: bool
+    user_message: dict
+    assistant_message: dict
+
+
+class StudioQuizResponse(BaseModel):
+    """Response model for generating an interactive MCQ block in the session."""
+
+    session_id: str
+    quiz_id: str
+    questions: list[StudioQuizQuestionPublic]
+    quiz_message: dict
+
+
+class StudioQuizSubmitResponse(BaseModel):
+    """Response model for server-side MCQ grading and review."""
+
+    session_id: str
+    quiz_id: str
+    score: int
+    total: int
+    percentage: int
+    results: list[StudioQuizFeedbackItem]
+    result_message: dict

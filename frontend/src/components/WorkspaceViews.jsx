@@ -3,7 +3,7 @@ import NotesSummarizer from './NotesSummarizer.jsx'
 import ContinueLearning from './ContinueLearning.jsx'
 import UpcomingTasks from './UpcomingTasks.jsx'
 import LearningActivity from './LearningActivity.jsx'
-import AICompanion from './AICompanion.jsx'
+import InteractiveLearningStudio from './InteractiveLearningStudio.jsx'
 
 function WorkspaceHeader({ badge, icon, title, description, onBackHome }) {
   return (
@@ -130,17 +130,21 @@ export function StudyPlannerView({ onBackHome }) {
   )
 }
 
-export function AICompanionView({ inputRef, onBackHome }) {
+export function InteractiveStudioView({ session, onSessionChange, inputRef, onBackHome }) {
   return (
-    <div className="workspace" aria-label="AI Learning Companion workspace">
+    <div className="workspace" aria-label="Interactive Learning Studio workspace">
       <WorkspaceHeader
-        badge="Interactive Preview"
+        badge="AI Q&A + Interactive Quiz"
         icon="auto_awesome"
-        title="AI Learning Companion"
-        description="Explore sample study prompts using local prototype responses (not yet connected to an external AI API)."
+        title="Interactive Learning Studio"
+        description="Upload your study notes to ask grounded questions, generate interactive multiple-choice quizzes, and review missed concepts in one continuous session."
         onBackHome={onBackHome}
       />
-      <AICompanion inputRef={inputRef} />
+      <InteractiveLearningStudio
+        session={session}
+        onSessionChange={onSessionChange}
+        inputRef={inputRef}
+      />
     </div>
   )
 }
