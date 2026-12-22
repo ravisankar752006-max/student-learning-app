@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import MobileTopBar from './components/MobileTopBar.jsx'
-import LandingScene from './components/LandingScene.jsx'
+import WelcomeSection from './components/WelcomeSection.jsx'
+import QuickTools from './components/QuickTools.jsx'
+import NotesSummarizer from './components/NotesSummarizer.jsx'
+import ContinueLearning from './components/ContinueLearning.jsx'
+import LearningActivity from './components/LearningActivity.jsx'
+import UpcomingTasks from './components/UpcomingTasks.jsx'
 import SettingsModal from './components/SettingsModal.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
@@ -75,6 +80,9 @@ export default function App() {
   const [highContrastFocus, setHighContrastFocus] = useState(
     () => localStorage.getItem('studio_high_contrast') === '1',
   )
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem('studio_theme') === 'light' ? 'light' : 'dark',
+  )
 
   const fileInputRef = useRef(null)
   const companionInputRef = useRef(null)
@@ -136,6 +144,13 @@ export default function App() {
     document.documentElement.dataset.highContrast = highContrastFocus ? 'true' : 'false'
     localStorage.setItem('studio_high_contrast', highContrastFocus ? '1' : '0')
   }, [highContrastFocus])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('studio_theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
   useEffect(() => {
     document.title = VIEW_TITLES[view] || 'The Learning Studio'
@@ -361,11 +376,33 @@ export default function App() {
       case 'home':
       default:
         return (
-          <LandingScene
-            onStartLearning={() => navigateTo('summarizer')}
-            onAddPdf={triggerAddPdf}
-            onExploreLibrary={() => navigateTo('library')}
-          />
+          <>
+            <WelcomeSection
+              user={currentUser}
+              onLogout={handleLogout}
+              isLoggingOut={isLoggingOut}
+              onStartLearning={() => navigateTo('summarizer')}
+              onAddPdf={triggerAddPdf}
+              onExploreLibrary={() => navigateTo('library')}
+            />
+
+            <QuickTools
+              onOpenSummarizer={() => navigateTo('summarizer')}
+              onOpenQuiz={() => navigateTo('studio')}
+              onExploreConcept={() => navigateTo('concepts')}
+              onOpenPlanner={() => navigateTo('planner')}
+            />
+
+            <NotesSummarizer fileInputRef={fileInputRef} onSummaryReady={handleSummaryReady} />
+
+            <div id="library" className="lower">
+              <ContinueLearning uploadedMaterials={uploadedMaterials} onAddPdf={triggerAddPdf} />
+              <div className="lower__side">
+                <LearningActivity />
+                <UpcomingTasks />
+              </div>
+            </div>
+          </>
         )
 
     }
@@ -399,6 +436,8 @@ export default function App() {
         onSignupSuccess={handleAuthSuccess}
         onGoLogin={() => switchView('login')}
         onBackLanding={() => switchView('landing')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     )
   }
@@ -409,6 +448,8 @@ export default function App() {
         onLoginSuccess={handleAuthSuccess}
         onGoSignup={() => switchView('signup')}
         onBackLanding={() => switchView('landing')}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     )
   }
@@ -427,6 +468,8 @@ export default function App() {
         onLogout={handleLogout}
         isLoggingOut={isLoggingOut}
         uploadedMaterials={uploadedMaterials}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       {drawerOpen && <div className="backdrop" aria-hidden="true" onClick={closeDrawer} />}

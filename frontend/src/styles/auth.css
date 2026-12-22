@@ -141,6 +141,11 @@
   color: var(--on-surface-variant);
   transition: color var(--state-change), background-color var(--state-change);
 }
+.auth-topbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .auth-back:hover {
   color: var(--on-surface);
   background: var(--surface-container-high);
@@ -289,6 +294,27 @@
   cursor: wait;
 }
 
+.auth-secondary-btn {
+  width: 100%;
+  min-height: 44px;
+}
+.auth-secondary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.auth-signup-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: var(--gutter-xs);
+  padding-top: var(--gutter-sm);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.auth-signup-prompt__text {
+  margin: 0;
+  text-align: center;
+}
+
 .auth-boot {
   min-height: 100vh;
   display: flex;
@@ -344,20 +370,20 @@
   color: var(--on-surface);
 }
 
-/* ---- Dark Login Theme with 3D Globe (preserves original light .auth-card colors) ---- */
+/* ---- Dark Auth Theme matched seamlessly to pure-black line-art reading animation ---- */
 .auth-page--dark {
-  background: #050a14;
+  background: #000000;
 }
 .auth-page--dark .auth-aside {
-  background: #050a14;
-  border-right-color: rgba(242, 240, 234, 0.08);
+  background: #000000;
+  border-right-color: rgba(255, 255, 255, 0.08);
 }
 .auth-page--dark .auth-main {
-  background: #050a14;
+  background: #000000;
 }
 .auth-page--dark .auth-topbar {
-  background: #050a14;
-  border-bottom-color: rgba(242, 240, 234, 0.1);
+  background: #000000;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 @media (min-width: 960px) {
   .auth-page--dark .auth-topbar {
@@ -373,35 +399,118 @@
 }
 .auth-page--dark .auth-back:hover {
   color: #f2f0ea;
-  background: rgba(242, 240, 234, 0.08);
+  background: rgba(255, 255, 255, 0.08);
 }
 .auth-aside--globe {
-  gap: var(--gutter-md);
+  gap: 12px;
 }
-.auth-aside__globe {
+@media (min-width: 960px) {
+  .auth-page--dark .auth-aside--globe {
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    padding: 24px 36px;
+  }
+}
+.auth-aside__media {
   position: relative;
-  flex: 1;
-  min-height: 360px;
   width: 100%;
-  cursor: grab;
+  max-width: 540px;
+  margin: auto;
+  padding-top: 22px;
+  overflow: visible;
+  background: #000000;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.auth-aside__globe:active {
-  cursor: grabbing;
+.auth-aside__media-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(62vh, 440px);
+  overflow: visible;
+}
+.auth-aside__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: lighten;
+  filter: contrast(1.06) brightness(1.02);
+}
+.auth-aside__crown {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .auth-aside__footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: var(--gutter-md);
+  gap: 4px;
+  padding-top: 12px;
   border-top: 1px solid rgba(242, 240, 234, 0.1);
 }
 
-/* Monochrome black & white gradient Login card */
+/* Compact, no-scroll desktop fit for dark Login & Signup */
+@media (min-width: 960px) {
+  .auth-page--dark .auth-topbar {
+    padding: 14px 28px 0;
+  }
+  .auth-page--dark .auth-content {
+    padding: 10px 24px 18px;
+  }
+}
 .auth-page--dark .auth-card {
+  max-width: 460px;
+  gap: 14px;
+  padding: 22px 26px;
   background: linear-gradient(155deg, #1b1d22 0%, #090a0d 56%, #262930 100%);
   border-color: rgba(255, 255, 255, 0.16);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   color: #f4f5f7;
+}
+.auth-page--dark .auth-card__head {
+  gap: 4px;
+}
+.auth-page--dark .auth-card__head .t-display {
+  font-size: clamp(26px, 2.7vw, 34px);
+  line-height: 1.12;
+}
+.auth-page--dark .auth-form {
+  gap: 10px;
+}
+.auth-page--dark .auth-field {
+  gap: 4px;
+}
+.auth-field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .auth-field-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.auth-page--dark .auth-card .auth-input {
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.auth-page--dark .auth-card .auth-input--password {
+  padding-right: 40px;
+}
+.auth-page--dark .auth-submit,
+.auth-page--dark .auth-secondary-btn {
+  min-height: 42px;
+}
+.auth-page--dark .auth-card__foot {
+  gap: 6px;
+  padding-top: 12px;
 }
 .auth-page--dark .auth-card .c-surface {
   color: #ffffff;
@@ -447,8 +556,132 @@
 .auth-page--dark .auth-card .auth-submit:hover {
   background: linear-gradient(135deg, #ffffff 0%, #e4e7ec 100%);
 }
+.auth-page--dark .auth-card .auth-secondary-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.auth-page--dark .auth-card .auth-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.55);
+}
 .auth-page--dark .auth-card .auth-card__foot {
   border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ---- Light Theme for Login & Signup (turns white line-art animation edges into dark ink) ---- */
+:root[data-theme='light'] .auth-page--dark {
+  background: #f5f3ed;
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside {
+  background: #f5f3ed;
+  color: #172b3a;
+  border-right-color: #ddd9ce;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__brand-name {
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__brand-sub,
+:root[data-theme='light'] .auth-page--dark .auth-aside__lead {
+  color: #4a555e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__eyebrow {
+  color: #21695e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-brand__mark {
+  background: #172b3a;
+  border-color: #172b3a;
+  color: #ffffff;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__footer {
+  border-top-color: #ddd9ce;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__media {
+  background: transparent;
+}
+/* Invert white-on-black video to dark-ink-on-light-paper seamlessly */
+:root[data-theme='light'] .auth-page--dark .auth-aside__video {
+  filter: invert(1) contrast(1.12);
+  mix-blend-mode: multiply;
+}
+:root[data-theme='light'] .auth-page--dark .auth-aside__crown path {
+  stroke: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-main {
+  background: #f5f3ed;
+}
+:root[data-theme='light'] .auth-page--dark .auth-topbar {
+  background: #faf9f5;
+  border-bottom-color: #ddd9ce;
+}
+@media (min-width: 960px) {
+  :root[data-theme='light'] .auth-page--dark .auth-topbar {
+    background: transparent;
+    border-bottom-color: transparent;
+  }
+}
+:root[data-theme='light'] .auth-page--dark .auth-topbar .c-surface {
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-back {
+  color: #4a555e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-back:hover {
+  color: #172b3a;
+  background: #edeae1;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card {
+  background: #ffffff;
+  border-color: #ddd9ce;
+  box-shadow: 0 18px 44px rgba(23, 43, 58, 0.08);
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .c-surface {
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .c-variant {
+  color: #4a555e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-input {
+  background: #faf9f5;
+  border-color: #ddd9ce;
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-input::placeholder {
+  color: #8b9298;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-input:focus {
+  background: #ffffff;
+  border-color: #21695e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-pw-toggle {
+  color: #4a555e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-pw-toggle:hover {
+  color: #172b3a;
+  background: #edeae1;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-text-link,
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-inline-link {
+  color: #21695e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-text-link:hover,
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-inline-link:hover,
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-return-link:hover {
+  color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-submit {
+  background: #172b3a;
+  color: #ffffff;
+  border-color: #172b3a;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-submit:hover {
+  background: #21695e;
+  border-color: #21695e;
+}
+:root[data-theme='light'] .auth-page--dark .auth-card .auth-card__foot {
+  border-top-color: #ddd9ce;
 }
 .auth-page--dark .auth-card .notice--info {
   background: rgba(255, 255, 255, 0.08);

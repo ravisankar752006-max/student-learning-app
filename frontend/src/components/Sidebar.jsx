@@ -69,7 +69,7 @@ export default function Sidebar({
                   textTransform: 'uppercase',
                 }}
               >
-                <span style={{ color: '#172b3a' }}>THE</span>
+                <span style={{ color: 'var(--on-surface)' }}>THE</span>
                 <span style={{ color: 'var(--primary)' }}>LEARNING</span>
               </span>
               <span
@@ -78,7 +78,7 @@ export default function Sidebar({
                   fontSize: '12px',
                   fontWeight: 600,
                   letterSpacing: '0.12em',
-                  color: '#172b3a',
+                  color: 'var(--on-surface-variant)',
                 }}
               >
                 Studio

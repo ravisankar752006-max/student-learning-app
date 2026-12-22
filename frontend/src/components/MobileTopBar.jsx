@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
-import LogoMark from './LogoMark.jsx'
 
 const SEARCHABLE_SECTIONS = [
   { id: 'home', label: 'Home', keywords: 'home overview services workflow' },
@@ -13,7 +12,14 @@ const SEARCHABLE_SECTIONS = [
   { id: 'profile', label: 'User Dashboard', keywords: 'profile account user details' },
 ]
 
-export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMaterials = [] }) {
+export default function MobileTopBar({
+  isOpen,
+  onOpen,
+  onNavigate,
+  uploadedMaterials = [],
+  theme = 'dark',
+  onToggleTheme,
+}) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activePopover, setActivePopover] = useState(null) // 'notifications' | 'chat' | null
   const [doubtInput, setDoubtInput] = useState('')
@@ -71,7 +77,7 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
                 textTransform: 'uppercase',
               }}
             >
-              <span style={{ color: '#172b3a' }}>THE</span>
+              <span style={{ color: 'var(--on-surface)' }}>THE</span>
               <span style={{ color: 'var(--primary)' }}>LEARNING</span>
             </span>
             <span
@@ -80,7 +86,7 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
                 fontSize: '12px',
                 fontWeight: 600,
                 letterSpacing: '0.12em',
-                color: '#172b3a',
+                color: 'var(--on-surface-variant)',
               }}
             >
               Studio
@@ -203,6 +209,19 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
           </form>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative' }}>
+            {onToggleTheme && (
+              <button
+                type="button"
+                className="icon-btn focus-ring"
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-pressed={theme === 'light'}
+                title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                onClick={onToggleTheme}
+                style={{ borderRadius: '50%' }}
+              >
+                <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} size={18} />
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn focus-ring"
@@ -232,7 +251,7 @@ export default function MobileTopBar({ isOpen, onOpen, onNavigate, uploadedMater
               style={{
                 borderRadius: '50%',
                 background: 'var(--primary)',
-                color: '#ffffff',
+                color: 'var(--on-primary)',
                 fontWeight: 700,
                 fontSize: '13px',
                 border: 'none',

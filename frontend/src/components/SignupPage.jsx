@@ -1,12 +1,19 @@
 import { useState } from 'react'
 import LogoMark from './LogoMark.jsx'
 import Icon from './Icon.jsx'
+import AuthReadingAnimation from './AuthReadingAnimation.jsx'
 import { registerUser } from '../api/authApi.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 8
 
-export default function SignupPage({ onSignupSuccess, onGoLogin, onBackLanding }) {
+export default function SignupPage({
+  onSignupSuccess,
+  onGoLogin,
+  onBackLanding,
+  theme = 'dark',
+  onToggleTheme,
+}) {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -87,13 +94,13 @@ export default function SignupPage({ onSignupSuccess, onGoLogin, onBackLanding }
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page auth-page--dark">
       <a href="#signup-main" className="skip-link focus-ring">
         Skip to signup form
       </a>
 
-      {/* Editorial left panel (desktop) */}
-      <aside className="auth-aside" aria-label="The Learning Studio overview">
+      {/* Editorial left panel with interactive 3D Globe (desktop) */}
+      <aside className="auth-aside auth-aside--globe" aria-label="The Learning Studio overview">
         <div className="auth-aside__top">
           <button
             type="button"
@@ -111,27 +118,15 @@ export default function SignupPage({ onSignupSuccess, onGoLogin, onBackLanding }
           </button>
         </div>
 
-        <div className="auth-aside__body">
+        <AuthReadingAnimation />
+
+        <div className="auth-aside__footer">
           <span className="t-mono auth-aside__eyebrow">BUILT FOR SERIOUS LEARNERS</span>
-          <p className="auth-aside__quote balance">
-            A quieter way to turn course materials into lasting mastery.
-          </p>
-          <p className="t-body-md auth-aside__lead">
-            Designed for school, college, university, and independent learners who prefer clarity
-            over clutter.
+          <p className="t-body-sm auth-aside__lead">
+            A quieter way to turn course materials into lasting mastery — across every subject and
+            term.
           </p>
         </div>
-
-        <ul className="auth-aside__notes" aria-label="Workspace highlights">
-          <li className="auth-aside__note">
-            <span className="t-mono auth-aside__num">01</span>
-            <span className="t-body-sm">Upload PDF or TXT study notes and generate short &amp; detailed views</span>
-          </li>
-          <li className="auth-aside__note">
-            <span className="t-mono auth-aside__num">02</span>
-            <span className="t-body-sm">Keep readings, key concepts, and study tasks organized in one place</span>
-          </li>
-        </ul>
       </aside>
 
       {/* Main form area */}
@@ -149,14 +144,28 @@ export default function SignupPage({ onSignupSuccess, onGoLogin, onBackLanding }
             <span className="t-title-md c-surface">The Learning Studio</span>
           </button>
 
-          <button
-            type="button"
-            className="auth-back t-label-md focus-ring"
-            onClick={onBackLanding}
-          >
-            <Icon name="arrow_back" size={16} />
-            <span>Back to home</span>
-          </button>
+          <div className="auth-topbar__actions">
+            {onToggleTheme && (
+              <button
+                type="button"
+                className="auth-back t-label-md focus-ring"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-pressed={theme === 'light'}
+              >
+                <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} size={16} />
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="auth-back t-label-md focus-ring"
+              onClick={onBackLanding}
+            >
+              <Icon name="arrow_back" size={16} />
+              <span>Back to home</span>
+            </button>
+          </div>
         </header>
 
         <main id="signup-main" className="auth-content" tabIndex={-1}>
@@ -226,84 +235,86 @@ export default function SignupPage({ onSignupSuccess, onGoLogin, onBackLanding }
                 )}
               </div>
 
-              <div className="auth-field">
-                <label htmlFor="signup-password" className="auth-label t-label-lg c-surface">
-                  Password
-                </label>
-                <div className="auth-password-wrap">
-                  <input
-                    id="signup-password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="At least 8 characters"
-                    className={`auth-input auth-input--password t-body-md focus-ring${errors.password ? ' is-invalid' : ''}`}
-                    value={password}
-                    onChange={(event) => {
-                      setPassword(event.target.value)
-                      clearFieldError('password')
-                    }}
-                    aria-invalid={Boolean(errors.password)}
-                    aria-describedby={
-                      errors.password ? 'signup-password-error' : 'signup-password-hint'
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="auth-pw-toggle focus-ring"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                  >
-                    <Icon name={showPassword ? 'visibility_off' : 'visibility'} size={18} />
-                  </button>
+              <div className="auth-field-row">
+                <div className="auth-field">
+                  <label htmlFor="signup-password" className="auth-label t-label-lg c-surface">
+                    Password
+                  </label>
+                  <div className="auth-password-wrap">
+                    <input
+                      id="signup-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Min 8 characters"
+                      className={`auth-input auth-input--password t-body-md focus-ring${errors.password ? ' is-invalid' : ''}`}
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.target.value)
+                        clearFieldError('password')
+                      }}
+                      aria-invalid={Boolean(errors.password)}
+                      aria-describedby={
+                        errors.password ? 'signup-password-error' : 'signup-password-hint'
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="auth-pw-toggle focus-ring"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                    >
+                      <Icon name={showPassword ? 'visibility_off' : 'visibility'} size={18} />
+                    </button>
+                  </div>
+                  {errors.password ? (
+                    <p id="signup-password-error" className="auth-error t-body-sm" role="alert">
+                      {errors.password}
+                    </p>
+                  ) : (
+                    <p id="signup-password-hint" className="t-body-sm c-variant">
+                      At least {MIN_PASSWORD_LENGTH} characters.
+                    </p>
+                  )}
                 </div>
-                {errors.password ? (
-                  <p id="signup-password-error" className="auth-error t-body-sm" role="alert">
-                    {errors.password}
-                  </p>
-                ) : (
-                  <p id="signup-password-hint" className="t-body-sm c-variant">
-                    Use at least {MIN_PASSWORD_LENGTH} characters.
-                  </p>
-                )}
-              </div>
 
-              <div className="auth-field">
-                <label htmlFor="signup-confirm" className="auth-label t-label-lg c-surface">
-                  Confirm password
-                </label>
-                <div className="auth-password-wrap">
-                  <input
-                    id="signup-confirm"
-                    name="confirmPassword"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="Re-enter your password"
-                    className={`auth-input auth-input--password t-body-md focus-ring${errors.confirmPassword ? ' is-invalid' : ''}`}
-                    value={confirmPassword}
-                    onChange={(event) => {
-                      setConfirmPassword(event.target.value)
-                      clearFieldError('confirmPassword')
-                    }}
-                    aria-invalid={Boolean(errors.confirmPassword)}
-                    aria-describedby={errors.confirmPassword ? 'signup-confirm-error' : undefined}
-                  />
-                  <button
-                    type="button"
-                    className="auth-pw-toggle focus-ring"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                    aria-pressed={showConfirmPassword}
-                  >
-                    <Icon name={showConfirmPassword ? 'visibility_off' : 'visibility'} size={18} />
-                  </button>
+                <div className="auth-field">
+                  <label htmlFor="signup-confirm" className="auth-label t-label-lg c-surface">
+                    Confirm password
+                  </label>
+                  <div className="auth-password-wrap">
+                    <input
+                      id="signup-confirm"
+                      name="confirmPassword"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="Re-enter password"
+                      className={`auth-input auth-input--password t-body-md focus-ring${errors.confirmPassword ? ' is-invalid' : ''}`}
+                      value={confirmPassword}
+                      onChange={(event) => {
+                        setConfirmPassword(event.target.value)
+                        clearFieldError('confirmPassword')
+                      }}
+                      aria-invalid={Boolean(errors.confirmPassword)}
+                      aria-describedby={errors.confirmPassword ? 'signup-confirm-error' : undefined}
+                    />
+                    <button
+                      type="button"
+                      className="auth-pw-toggle focus-ring"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      aria-pressed={showConfirmPassword}
+                    >
+                      <Icon name={showConfirmPassword ? 'visibility_off' : 'visibility'} size={18} />
+                    </button>
+                  </div>
+                  {errors.confirmPassword && (
+                    <p id="signup-confirm-error" className="auth-error t-body-sm" role="alert">
+                      {errors.confirmPassword}
+                    </p>
+                  )}
                 </div>
-                {errors.confirmPassword && (
-                  <p id="signup-confirm-error" className="auth-error t-body-sm" role="alert">
-                    {errors.confirmPassword}
-                  </p>
-                )}
               </div>
 
               <div className="auth-field">

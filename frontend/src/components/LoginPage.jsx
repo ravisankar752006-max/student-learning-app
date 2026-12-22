@@ -1,31 +1,18 @@
-import { Suspense, lazy, useState } from 'react'
+import { useState } from 'react'
 import LogoMark from './LogoMark.jsx'
 import Icon from './Icon.jsx'
+import AuthReadingAnimation from './AuthReadingAnimation.jsx'
 import { loginUser } from '../api/authApi.js'
-
-const Globe = lazy(() => import('./ui/globe.tsx'))
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const GLOBE_DOTS = {
-  color: '#4b8f83',
-  size: 5,
-  density: 7,
-  allDots: false,
-}
-
-const GLOBE_MARKERS = {
-  markers: [
-    { lat: 13.08, lng: 80.27 },
-    { lat: 51.5, lng: -0.12 },
-    { lat: 37.77, lng: -122.41 },
-    { lat: 35.68, lng: 139.69 },
-  ],
-  color: '#d9b77e',
-  size: 40,
-}
-
-export default function LoginPage({ onLoginSuccess, onGoSignup, onBackLanding }) {
+export default function LoginPage({
+  onLoginSuccess,
+  onGoSignup,
+  onBackLanding,
+  theme = 'dark',
+  onToggleTheme,
+}) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -113,30 +100,7 @@ export default function LoginPage({ onLoginSuccess, onGoSignup, onBackLanding })
           </button>
         </div>
 
-        <div className="auth-aside__globe" aria-hidden="true">
-          <Suspense fallback={null}>
-            <Globe
-              speed={5}
-              smoothing={8}
-              dots={GLOBE_DOTS}
-              fill="dots"
-              scale={9}
-              stopOnHover
-              markerConfig={GLOBE_MARKERS}
-              direction="right"
-              initialLatitude={20}
-              initialLongitude={-20}
-              oceanColor="#050a14"
-              outlineColor="rgba(242, 240, 234, 0.34)"
-              showOutline
-              graticuleColor="rgba(242, 240, 234, 0.08)"
-              showGrid
-              outlineWidth={1}
-              dragSpeed={5}
-              detail={5}
-            />
-          </Suspense>
-        </div>
+        <AuthReadingAnimation />
 
         <div className="auth-aside__footer">
           <span className="t-mono auth-aside__eyebrow">FOCUSED ACADEMIC WORKSPACE</span>
@@ -161,14 +125,28 @@ export default function LoginPage({ onLoginSuccess, onGoSignup, onBackLanding })
             <span className="t-title-md c-surface">The Learning Studio</span>
           </button>
 
-          <button
-            type="button"
-            className="auth-back t-label-md focus-ring"
-            onClick={onBackLanding}
-          >
-            <Icon name="arrow_back" size={16} />
-            <span>Back to home</span>
-          </button>
+          <div className="auth-topbar__actions">
+            {onToggleTheme && (
+              <button
+                type="button"
+                className="auth-back t-label-md focus-ring"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+                aria-pressed={theme === 'light'}
+              >
+                <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} size={16} />
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="auth-back t-label-md focus-ring"
+              onClick={onBackLanding}
+            >
+              <Icon name="arrow_back" size={16} />
+              <span>Back to home</span>
+            </button>
+          </div>
         </header>
 
         <main id="login-main" className="auth-content" tabIndex={-1}>
