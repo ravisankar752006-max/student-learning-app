@@ -114,7 +114,7 @@ export function NotesSummarizerView({
                 <span className="c-note-item__title">{item.title}</span>
                 <div className="c-note-item__meta">
                   <span>{item.type} · {item.date}</span>
-                  <span style={{ color: item.status === 'Summarized' ? '#34d399' : '#38bdf8', fontWeight: 600 }}>
+                  <span style={{ color: item.status === 'Summarized' ? '#f0abfc' : '#ffffff', fontWeight: 600 }}>
                     {item.status}
                   </span>
                 </div>
@@ -158,13 +158,13 @@ export function NotesSummarizerView({
             </div>
             <div className="c-donut-item">
               <span style={{ color: 'var(--on-surface-variant)' }}>Short summary</span>
-              <strong className="t-mono" style={{ color: '#34d399' }}>
+              <strong className="t-mono" style={{ color: '#f0abfc' }}>
                 {latestSummary ? `${latestSummary.short_sentence_count} pts` : '—'}
               </strong>
             </div>
             <div className="c-donut-item">
               <span style={{ color: 'var(--on-surface-variant)' }}>Detailed summary</span>
-              <strong className="t-mono" style={{ color: '#38bdf8' }}>
+              <strong className="t-mono" style={{ color: '#c084fc' }}>
                 {latestSummary ? `${latestSummary.detailed_sentence_count} pts` : '—'}
               </strong>
             </div>
@@ -213,7 +213,7 @@ const SUBJECT_TABLE = [
     score: '88%',
     studyTime: '9.4h',
     spark: [62, 66, 68, 70, 74, 72, 79],
-    color: '#34d399',
+    color: '#d946ef',
   },
   {
     id: 'os',
@@ -224,7 +224,7 @@ const SUBJECT_TABLE = [
     score: '91%',
     studyTime: '8.1h',
     spark: [70, 74, 79, 82, 84, 85, 89],
-    color: '#2dd4bf',
+    color: '#a855f7',
   },
   {
     id: 'networks',
@@ -235,7 +235,7 @@ const SUBJECT_TABLE = [
     score: '79%',
     studyTime: '5.6h',
     spark: [45, 48, 52, 50, 56, 54, 60],
-    color: '#38bdf8',
+    color: '#f0abfc',
   },
   {
     id: 'algo',
@@ -246,7 +246,7 @@ const SUBJECT_TABLE = [
     score: '84%',
     studyTime: '4.2h',
     spark: [58, 60, 63, 66, 65, 68, 72],
-    color: '#fbbf24',
+    color: '#ffffff',
   },
 ]
 
@@ -261,7 +261,7 @@ export function LibraryView({ uploadedMaterials = [], onAddPdf }) {
       score: 'New',
       studyTime: '0.5h',
       spark: [40, 55, 70, 82, 90, 96, 100],
-      color: '#34d399',
+      color: '#d946ef',
     })),
     ...SUBJECT_TABLE,
   ]
@@ -307,7 +307,7 @@ export function LibraryView({ uploadedMaterials = [], onAddPdf }) {
             </div>
             <span className="c-delta c-delta--up">Avg 88% · +4.2%</span>
           </div>
-          <AreaLineChart data={RETENTION_TREND} unit="%" color="#38bdf8" />
+          <AreaLineChart data={RETENTION_TREND} unit="%" color="#a855f7" />
         </section>
       </div>
 
@@ -626,7 +626,7 @@ export function ConceptExplorerView({ onOpenSummarizer, onOpenStudio }) {
                 border: '1px solid var(--outline-variant)',
               }}
             >
-              <div style={{ fontWeight: 700, color: '#34d399', fontSize: '13.5px', marginBottom: '6px' }}>
+              <div style={{ fontWeight: 700, color: '#f0abfc', fontSize: '13.5px', marginBottom: '6px' }}>
                 {item.term}
               </div>
               <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--on-surface-variant)', lineHeight: 1.5 }}>

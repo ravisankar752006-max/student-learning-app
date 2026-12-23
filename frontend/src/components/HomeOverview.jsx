@@ -86,10 +86,10 @@ export default function HomeOverview({
   const masteryPct = Math.min(96, 82 + uploadedMaterials.length * 2)
 
   const statusSegments = [
-    { label: 'Completed', value: 64 + uploadedMaterials.length, color: '#10b981' },
-    { label: 'In Progress', value: 38, color: '#38bdf8' },
-    { label: 'Review Due', value: 24, color: '#f59e0b' },
-    { label: 'Queued', value: 16, color: '#f43f5e' },
+    { label: 'Completed', value: 64 + uploadedMaterials.length, color: '#d946ef' },
+    { label: 'In Progress', value: 38, color: '#8b5cf6' },
+    { label: 'Review Due', value: 24, color: '#f472b6' },
+    { label: 'Queued', value: 16, color: '#ffffff' },
   ]
 
   return (
@@ -163,7 +163,7 @@ export default function HomeOverview({
             </button>
           </div>
 
-          <AreaLineChart data={series.data} unit=" hrs" color="#2dd4bf" />
+          <AreaLineChart data={series.data} unit=" hrs" color="#d946ef" />
         </section>
 
         <section className="c-card" aria-label="AI Mastery Rate">

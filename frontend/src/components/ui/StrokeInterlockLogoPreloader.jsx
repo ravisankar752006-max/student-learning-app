@@ -61,9 +61,9 @@ export default function StrokeInterlockLogoPreloader({
         >
           <defs>
             <linearGradient id={`em-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#5eead4" />
-              <stop offset="50%" stopColor="#2dd4bf" />
-              <stop offset="100%" stopColor="#10b981" />
+              <stop offset="0%" stopColor="#f0abfc" />
+              <stop offset="50%" stopColor="#d946ef" />
+              <stop offset="100%" stopColor="#7c3aed" />
             </linearGradient>
             <linearGradient id={`wh-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" />
@@ -84,7 +84,7 @@ export default function StrokeInterlockLogoPreloader({
             cy="110"
             r="92"
             fill="none"
-            stroke="rgba(45, 212, 191, 0.14)"
+            stroke="rgba(217, 70, 239, 0.18)"
             strokeWidth="1.25"
           />
 
@@ -148,7 +148,7 @@ export default function StrokeInterlockLogoPreloader({
             cx="110"
             cy="68"
             r="5.5"
-            fill="#34d399"
+            fill="#e879f9"
             filter={`url(#stroke-glow-${uid})`}
           />
 
@@ -157,7 +157,7 @@ export default function StrokeInterlockLogoPreloader({
             className="intro-stroke intro-stroke--detail"
             d="M 68 100 C 80 97, 92 100, 100 106 M 68 118 C 80 115, 92 118, 100 124"
             fill="none"
-            stroke="rgba(255,255,255,0.65)"
+            stroke="rgba(255,255,255,0.8)"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
@@ -165,7 +165,7 @@ export default function StrokeInterlockLogoPreloader({
             className="intro-stroke intro-stroke--detail"
             d="M 152 100 C 140 97, 128 100, 120 106 M 152 118 C 140 115, 128 118, 120 124"
             fill="none"
-            stroke="rgba(94, 234, 212, 0.85)"
+            stroke="rgba(240, 171, 252, 0.9)"
             strokeWidth="2.5"
             strokeLinecap="round"
           />

@@ -6,7 +6,7 @@ import { useId, useState } from 'react'
 export function AreaLineChart({
   data = [],
   height = 195,
-  color = '#2dd4bf',
+  color = '#d946ef',
   unit = '',
   showDots = true,
 }) {
@@ -179,7 +179,7 @@ export function RadialGauge({
   label = 'AI Mastery',
   sublabel = 'Goal completion',
   size = 168,
-  color = '#2dd4bf',
+  color = '#7c3aed',
 }) {
   const uid = useId().replace(/:/g, '')
   const clamped = Math.max(0, Math.min(100, value))
@@ -193,7 +193,8 @@ export function RadialGauge({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}: ${clamped}%`}>
         <defs>
           <linearGradient id={`gauge-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#34d399" />
+            <stop offset="0%" stopColor="#f0abfc" />
+            <stop offset="50%" stopColor="#d946ef" />
             <stop offset="100%" stopColor={color} />
           </linearGradient>
           <filter id={`gauge-glow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
@@ -400,16 +401,16 @@ export function MultiBarChart({
       <svg viewBox={`0 0 ${width} ${height}`} className="c-chart-svg" role="img" aria-label="Bar chart">
         <defs>
           <linearGradient id={`bar-em-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#34d399" />
-            <stop offset="100%" stopColor="#0d9488" stopOpacity="0.65" />
+            <stop offset="0%" stopColor="#e879f9" />
+            <stop offset="100%" stopColor="#a21caf" stopOpacity="0.72" />
           </linearGradient>
           <linearGradient id={`bar-cy-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#0284c7" stopOpacity="0.65" />
+            <stop offset="0%" stopColor="#c084fc" />
+            <stop offset="100%" stopColor="#6d28d9" stopOpacity="0.72" />
           </linearGradient>
           <linearGradient id={`bar-am-${uid}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="100%" stopColor="#d97706" stopOpacity="0.65" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#d8b4fe" stopOpacity="0.7" />
           </linearGradient>
         </defs>
 
@@ -476,10 +477,10 @@ export function MultiBarChart({
           <path
             d={trendPath}
             fill="none"
-            stroke="#5eead4"
+            stroke="#f0abfc"
             strokeWidth="2"
             strokeDasharray="4 3"
-            opacity="0.85"
+            opacity="0.9"
           />
         )}
       </svg>
@@ -493,7 +494,7 @@ export function MultiBarChart({
           }}
         >
           <div style={{ color: 'var(--on-surface-variant)', fontSize: '10.5px' }}>{activeBar.fullLabel || activeBar.label}</div>
-          <div style={{ fontWeight: 700, color: '#34d399' }}>
+          <div style={{ fontWeight: 700, color: '#f0abfc' }}>
             {activeBar.value}
             {unit}
           </div>
@@ -531,7 +532,7 @@ export function SegmentedMeter({ label, valueText, percent = 65, tone = 'emerald
 /**
  * Compact Inline Sparkline for attribution tables (matches Video Frame 00:04).
  */
-export function MiniSparkline({ points = [], color = '#34d399' }) {
+export function MiniSparkline({ points = [], color = '#d946ef' }) {
   if (points.length < 2) return null
   const w = 84
   const h = 24
