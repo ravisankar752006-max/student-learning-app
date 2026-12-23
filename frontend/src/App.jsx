@@ -1,27 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import Sidebar from './components/Sidebar.jsx'
 import MobileTopBar from './components/MobileTopBar.jsx'
-import WelcomeSection from './components/WelcomeSection.jsx'
-import QuickTools from './components/QuickTools.jsx'
-import NotesSummarizer from './components/NotesSummarizer.jsx'
-import ContinueLearning from './components/ContinueLearning.jsx'
-import LearningActivity from './components/LearningActivity.jsx'
-import UpcomingTasks from './components/UpcomingTasks.jsx'
+import HomeOverview from './components/HomeOverview.jsx'
 import SettingsModal from './components/SettingsModal.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
 import SignupPage from './components/SignupPage.jsx'
 import LogoMark from './components/LogoMark.jsx'
+import StrokeInterlockLogoPreloader from './components/ui/StrokeInterlockLogoPreloader.jsx'
 import {
   NotesSummarizerView,
   LibraryView,
-  PlannedWorkspaceView,
+  ConceptExplorerView,
   StudyPlannerView,
   InteractiveStudioView,
 } from './components/WorkspaceViews.jsx'
 import { fetchCurrentUser, getStoredAuthToken, logoutUser } from './api/authApi.js'
 
-const DESKTOP_BREAKPOINT = 1024
+const DESKTOP_BREAKPOINT = 768
 
 function getRequestedPublicView() {
   if (typeof window === 'undefined') return 'landing'
@@ -61,6 +57,7 @@ const VIEW_TITLES = {
 }
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true)
   const [currentUser, setCurrentUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(() => Boolean(getStoredAuthToken()))
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -73,6 +70,7 @@ export default function App() {
   })
   const [activeSection, setActiveSection] = useState('home')
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [uploadedMaterials, setUploadedMaterials] = useState([])
   const [studioSession, setStudioSession] = useState(null)
@@ -230,13 +228,8 @@ export default function App() {
       fileInputRef.current?.click()
       return
     }
-    if (activeSection === 'home') {
-      const el = document.getElementById('summarizer-workspace')
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      fileInputRef.current?.click()
-      return
-    }
     navigateTo('summarizer')
+    setTimeout(() => fileInputRef.current?.click(), 120)
   }
 
   const handleSummaryReady = (data) => {
@@ -263,7 +256,8 @@ export default function App() {
           <NotesSummarizerView
             fileInputRef={fileInputRef}
             onSummaryReady={handleSummaryReady}
-            onBackHome={() => navigateTo('home')}
+            uploadedMaterials={uploadedMaterials}
+            onOpenStudio={() => navigateTo('studio')}
           />
         )
 
@@ -272,7 +266,6 @@ export default function App() {
           <LibraryView
             uploadedMaterials={uploadedMaterials}
             onAddPdf={triggerAddPdf}
-            onBackHome={() => navigateTo('home')}
           />
         )
 
@@ -284,25 +277,19 @@ export default function App() {
             session={studioSession}
             onSessionChange={setStudioSession}
             inputRef={companionInputRef}
-            onBackHome={() => navigateTo('home')}
           />
         )
 
       case 'concepts':
         return (
-          <PlannedWorkspaceView
-            workspaceLabel="Concept Explorer"
-            icon="hub"
-            title="Concept Explorer"
-            description="Explore key concepts, definitions, and relationships across your study notes."
-            plannedDetail="Concept Explorer is planned for a future stage of The Learning Studio. In the meantime, use the Notes Summarizer to extract core definitions and structured explanations from your study materials."
+          <ConceptExplorerView
             onOpenSummarizer={() => navigateTo('summarizer')}
-            onBackHome={() => navigateTo('home')}
+            onOpenStudio={() => navigateTo('studio')}
           />
         )
 
       case 'planner':
-        return <StudyPlannerView onBackHome={() => navigateTo('home')} />
+        return <StudyPlannerView />
 
       case 'profile':
         return (
@@ -376,86 +363,76 @@ export default function App() {
       case 'home':
       default:
         return (
-          <>
-            <WelcomeSection
-              user={currentUser}
-              onLogout={handleLogout}
-              isLoggingOut={isLoggingOut}
-              onStartLearning={() => navigateTo('summarizer')}
-              onAddPdf={triggerAddPdf}
-              onExploreLibrary={() => navigateTo('library')}
-            />
-
-            <QuickTools
-              onOpenSummarizer={() => navigateTo('summarizer')}
-              onOpenQuiz={() => navigateTo('studio')}
-              onExploreConcept={() => navigateTo('concepts')}
-              onOpenPlanner={() => navigateTo('planner')}
-            />
-
-            <NotesSummarizer fileInputRef={fileInputRef} onSummaryReady={handleSummaryReady} />
-
-            <div id="library" className="lower">
-              <ContinueLearning uploadedMaterials={uploadedMaterials} onAddPdf={triggerAddPdf} />
-              <div className="lower__side">
-                <LearningActivity />
-                <UpcomingTasks />
-              </div>
-            </div>
-          </>
+          <HomeOverview
+            user={currentUser}
+            uploadedMaterials={uploadedMaterials}
+            onOpenSummarizer={() => navigateTo('summarizer')}
+            onAddPdf={triggerAddPdf}
+            onOpenStudio={() => navigateTo('studio')}
+            onOpenLibrary={() => navigateTo('library')}
+          />
         )
 
     }
   }
 
   if (authLoading) {
-    return (
-      <div className="auth-boot" role="status" aria-live="polite">
-        <div className="auth-boot__inner">
-          <span className="brand-mark brand-mark--md" aria-hidden="true">
-            <LogoMark size={20} />
-          </span>
-          <span className="t-body-md c-variant">Restoring your study session...</span>
-        </div>
-      </div>
-    )
+    return <StrokeInterlockLogoPreloader fullScreen loop />
   }
+
+  const introOverlay = showIntro ? (
+    <StrokeInterlockLogoPreloader
+      fullScreen
+      durationMs={2500}
+      onComplete={() => setShowIntro(false)}
+    />
+  ) : null
 
   if (view === 'landing') {
     return (
-      <LandingPage
-        onOpenLogin={() => switchView('login')}
-        onOpenSignup={() => switchView('signup')}
-      />
+      <>
+        {introOverlay}
+        <LandingPage
+          onOpenLogin={() => switchView('login')}
+          onOpenSignup={() => switchView('signup')}
+        />
+      </>
     )
   }
 
   if (view === 'signup') {
     return (
-      <SignupPage
-        onSignupSuccess={handleAuthSuccess}
-        onGoLogin={() => switchView('login')}
-        onBackLanding={() => switchView('landing')}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <>
+        {introOverlay}
+        <SignupPage
+          onSignupSuccess={handleAuthSuccess}
+          onGoLogin={() => switchView('login')}
+          onBackLanding={() => switchView('landing')}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      </>
     )
   }
 
   if (view === 'login' || !currentUser) {
     return (
-      <LoginPage
-        onLoginSuccess={handleAuthSuccess}
-        onGoSignup={() => switchView('signup')}
-        onBackLanding={() => switchView('landing')}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <>
+        {introOverlay}
+        <LoginPage
+          onLoginSuccess={handleAuthSuccess}
+          onGoSignup={() => switchView('signup')}
+          onBackLanding={() => switchView('landing')}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      </>
     )
   }
 
   return (
-    <div className="app">
+    <div className={`app${sidebarExpanded ? ' app--sidebar-expanded' : ''}`}>
+      {introOverlay}
       <a href="#main-workspace" className="skip-link focus-ring">
         Skip to main content
       </a>
@@ -476,6 +453,8 @@ export default function App() {
 
       <Sidebar
         isOpen={drawerOpen}
+        isExpanded={sidebarExpanded}
+        onToggleExpand={() => setSidebarExpanded((prev) => !prev)}
         activeId={settingsOpen ? 'settings' : activeSection}
         onSelect={navigateTo}
         onClose={closeDrawer}

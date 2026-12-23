@@ -1,35 +1,101 @@
-import Icon from './Icon.jsx'
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  House,
+  LibraryBig,
+  LogOut,
+  Network,
+  Settings2,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import LogoMark from './LogoMark.jsx'
-import { navItems, settingsItem } from '../data/dashboardData.js'
+
+const MAIN_NAV_ITEMS = [
+  { id: 'home', label: 'Home', href: '#home', IconComponent: House },
+  { id: 'library', label: 'My Library', href: '#library', IconComponent: LibraryBig },
+  { id: 'summarizer', label: 'Notes Summarizer', href: '#summarizer', IconComponent: FileText },
+  { id: 'studio', label: 'AI Quiz & Studio', href: '#studio', IconComponent: Sparkles },
+  { id: 'concepts', label: 'Concept Explorer', href: '#concepts', IconComponent: Network },
+  { id: 'planner', label: 'Study Planner', href: '#planner', IconComponent: CalendarDays },
+]
 
 function getInitials(fullName) {
-  if (!fullName || !fullName.trim()) return 'LS'
+  if (!fullName || !fullName.trim()) return 'CA'
   const parts = fullName.trim().split(/\s+/)
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
 
-function NavLink({ item, isActive, onSelect }) {
+function SidebarNavItem({
+  label,
+  href,
+  IconComponent,
+  isActive,
+  isExpanded,
+  onClick,
+  isDanger = false,
+  disabled = false,
+}) {
+  const className = [
+    'g-nav__item',
+    'focus-ring',
+    isActive ? 'is-active' : '',
+    isDanger ? 'is-danger' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const content = (
+    <>
+      <span className="g-nav__icon" aria-hidden="true">
+        <IconComponent size={20} strokeWidth={1.85} />
+      </span>
+      <span className="g-nav__label">{label}</span>
+      {!isExpanded && (
+        <span className="g-nav__tooltip" role="tooltip">
+          {label}
+        </span>
+      )}
+    </>
+  )
+
+  if (!href) {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={label}
+      >
+        {content}
+      </button>
+    )
+  }
+
   return (
     <a
-      href={item.href}
-      className={`nav__link t-label-lg focus-ring${isActive ? ' is-active' : ''}`}
+      href={href}
+      className={className}
       aria-current={isActive ? 'page' : undefined}
+      aria-label={label}
       onClick={(event) => {
         event.preventDefault()
-        onSelect(item.id)
+        onClick()
       }}
     >
-      <Icon name={item.icon} size={22} />
-      <span>{item.label}</span>
+      {content}
     </a>
   )
 }
 
 export default function Sidebar({
   isOpen,
+  isExpanded = false,
+  onToggleExpand,
   activeId,
   onSelect,
   onClose,
@@ -38,100 +104,117 @@ export default function Sidebar({
   isLoggingOut = false,
 }) {
   const displayName = user?.full_name || 'Student'
-  const displaySub = user?.email || 'The Learning Studio'
+  const displaySub = user?.email || 'Cognify AI'
   const initials = getInitials(user?.full_name)
 
   return (
     <aside
       id="sidebar-drawer"
-      className={`sidebar${isOpen ? ' is-open' : ''}`}
+      className={`sidebar g-sidebar${isOpen ? ' is-open' : ''}${isExpanded ? ' is-expanded' : ''}`}
       aria-label="Primary Navigation"
     >
-      <div className="sidebar__top">
-        <div className="sidebar__head">
-          <a
-            href="#home"
-            className="brand focus-ring"
-            onClick={(event) => {
-              event.preventDefault()
-              onSelect('home')
-            }}
-          >
-            <span className="brand-mark brand-mark--md" aria-hidden="true" style={{ width: '44px', height: '44px' }}>
-              <LogoMark size={26} />
-            </span>
-            <span className="brand__text" style={{ alignItems: 'center', lineHeight: 1.05 }}>
-              <span
-                style={{
-                  fontWeight: 900,
-                  fontSize: '17px',
-                  letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                <span style={{ color: 'var(--on-surface)' }}>THE</span>
-                <span style={{ color: 'var(--primary)' }}>LEARNING</span>
-              </span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  color: 'var(--on-surface-variant)',
-                }}
-              >
-                Studio
-              </span>
-            </span>
-          </a>
+      {/* Top: Cognify AI Brand Logo + Expand/Collapse Control */}
+      <div className="g-sidebar__top">
+        <div className="g-sidebar__head">
           <button
             type="button"
-            className="sidebar__close"
+            className="g-brand focus-ring"
+            onClick={onToggleExpand}
+            aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+            title={isExpanded ? 'Collapse sidebar' : 'Expand Cognify AI sidebar'}
+          >
+            <span className="g-brand__logo" aria-hidden="true">
+              <LogoMark size={24} />
+            </span>
+            <span className="g-brand__copy">
+              <span className="g-brand__name">
+                <span style={{ color: '#F4F6FC' }}>COGNIFY</span>
+                <span style={{ color: '#79C8FF' }}> AI</span>
+              </span>
+              <span className="g-brand__sub">The Learning Studio</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="g-sidebar__toggle focus-ring"
+            onClick={onToggleExpand}
+            aria-label={isExpanded ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'}
+            aria-expanded={isExpanded}
+          >
+            {isExpanded ? <ChevronLeft size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
+          </button>
+
+          <button
+            type="button"
+            className="g-sidebar__mobile-close focus-ring"
             aria-label="Close navigation menu"
             onClick={onClose}
           >
-            <Icon name="close" />
+            <X size={18} strokeWidth={2} />
           </button>
         </div>
 
-        <nav className="nav" aria-label="Workspace Sections">
-          {navItems.map((item) => (
-            <NavLink key={item.id} item={item} isActive={activeId === item.id} onSelect={onSelect} />
+        {/* Main Navigation */}
+        <nav className="g-nav" aria-label="Workspace Sections">
+          {MAIN_NAV_ITEMS.map((item) => (
+            <SidebarNavItem
+              key={item.id}
+              label={item.label}
+              href={item.href}
+              IconComponent={item.IconComponent}
+              isActive={activeId === item.id}
+              isExpanded={isExpanded}
+              onClick={() => onSelect(item.id)}
+            />
           ))}
         </nav>
-
-        <div
-          style={{
-            marginTop: 'auto',
-            padding: '12px 14px',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--outline-variant)',
-            background: 'var(--surface)',
-          }}
-        >
-          <span className="t-mono c-primary" style={{ fontSize: '11px' }}>QUICK TIP</span>
-          <p className="t-body-sm c-variant" style={{ marginTop: '4px', fontSize: '13px', lineHeight: 1.45 }}>
-            Upload PDF or TXT notes in Notes Summarizer for instant revision sheets.
-          </p>
-        </div>
       </div>
 
-      <div className="sidebar__bottom">
-        <NavLink item={settingsItem} isActive={activeId === settingsItem.id} onSelect={onSelect} />
+      {/* Bottom Navigation: Subtle Divider + Settings + Log out + User Profile */}
+      <div className="g-sidebar__bottom">
+        <div className="g-sidebar__divider" role="separator" />
 
-        {onLogout && (
-          <button
-            type="button"
-            className="nav__link profile__logout t-label-lg focus-ring"
-            onClick={onLogout}
-            disabled={isLoggingOut}
-            style={{ color: '#c93b3b', fontSize: '17px' }}
-          >
-            <Icon name="logout" size={22} />
-            <span>{isLoggingOut ? 'Logging out...' : 'Log out'}</span>
-          </button>
-        )}
+        <div className="g-nav g-nav--bottom">
+          <SidebarNavItem
+            label="Settings"
+            href="#settings"
+            IconComponent={Settings2}
+            isActive={activeId === 'settings'}
+            isExpanded={isExpanded}
+            onClick={() => onSelect('settings')}
+          />
+
+          {onLogout && (
+            <SidebarNavItem
+              label={isLoggingOut ? 'Logging out...' : 'Log out'}
+              IconComponent={LogOut}
+              isActive={false}
+              isExpanded={isExpanded}
+              onClick={onLogout}
+              isDanger
+              disabled={isLoggingOut}
+            />
+          )}
+        </div>
+
+        <button
+          type="button"
+          className={`g-profile focus-ring${activeId === 'profile' ? ' is-active' : ''}`}
+          onClick={() => onSelect('profile')}
+          aria-label={`Open profile for ${displayName}`}
+        >
+          <span className="g-profile__avatar">{initials}</span>
+          <span className="g-profile__copy">
+            <span className="g-profile__name">{displayName}</span>
+            <span className="g-profile__sub">{displaySub}</span>
+          </span>
+          {!isExpanded && (
+            <span className="g-nav__tooltip" role="tooltip">
+              {displayName}
+            </span>
+          )}
+        </button>
       </div>
     </aside>
   )

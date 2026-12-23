@@ -54,7 +54,7 @@ export default function MobileTopBar({
 
   return (
     <header className="topbar">
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="topbar__mobile-only" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <button
           type="button"
           className="icon-btn"
@@ -96,7 +96,7 @@ export default function MobileTopBar({
       </div>
 
       {onNavigate && (
-        <div style={{ flex: 1, maxWidth: '520px', marginInline: 'var(--gutter-md)', display: 'flex', alignItems: 'center', gap: '10px', position: 'relative' }}>
+        <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', position: 'relative' }}>
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -108,7 +108,7 @@ export default function MobileTopBar({
                 setSearchQuery('')
               }
             }}
-            style={{ flex: 1, position: 'relative', display: 'flex', alignItems: 'center' }}
+            style={{ flex: 1, maxWidth: '460px', position: 'relative', display: 'flex', alignItems: 'center' }}
           >
             <span
               aria-hidden="true"
