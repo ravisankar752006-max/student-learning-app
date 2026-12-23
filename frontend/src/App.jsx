@@ -6,8 +6,11 @@ import SettingsModal from './components/SettingsModal.jsx'
 import LandingPage from './components/LandingPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
 import SignupPage from './components/SignupPage.jsx'
-import LogoMark from './components/LogoMark.jsx'
 import StrokeInterlockLogoPreloader from './components/ui/StrokeInterlockLogoPreloader.jsx'
+import NotificationToasts, {
+  getWebsiteUrlLabel,
+  playNotificationSound,
+} from './components/NotificationToasts.jsx'
 import {
   NotesSummarizerView,
   LibraryView,
@@ -50,10 +53,10 @@ function syncUrlForView(nextView, { replace = false } = {}) {
 }
 
 const VIEW_TITLES = {
-  landing: 'The Learning Studio',
-  login: 'Log In — The Learning Studio',
-  signup: 'Create Account — The Learning Studio',
-  dashboard: 'The Learning Studio — Dashboard',
+  landing: 'LUMETRIX — Illuminate Your Potential.',
+  login: 'Log In — LUMETRIX',
+  signup: 'Create Account — LUMETRIX',
+  dashboard: 'LUMETRIX — Dashboard',
 }
 
 export default function App() {
@@ -74,6 +77,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [uploadedMaterials, setUploadedMaterials] = useState([])
   const [studioSession, setStudioSession] = useState(null)
+  const [toasts, setToasts] = useState([])
+  const [notificationHistory, setNotificationHistory] = useState([])
   const [largeText, setLargeText] = useState(() => localStorage.getItem('studio_large_text') === '1')
   const [highContrastFocus, setHighContrastFocus] = useState(
     () => localStorage.getItem('studio_high_contrast') === '1',
@@ -177,7 +182,30 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
-  const handleAuthSuccess = (user) => {
+  const pushNotification = ({ purpose = 'Alert', title, message }) => {
+    const id = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const nowLabel = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    const item = {
+      id,
+      purpose,
+      title,
+      message,
+      url: getWebsiteUrlLabel(),
+      time: nowLabel,
+    }
+    playNotificationSound()
+    setToasts((prev) => [item, ...prev].slice(0, 3))
+    setNotificationHistory((prev) => [item, ...prev].slice(0, 20))
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id))
+    }, 5500)
+  }
+
+  const dismissToast = (id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+  }
+
+  const handleAuthSuccess = (user, meta = {}) => {
     setCurrentUser(user)
     setActiveSection('home')
     setSettingsOpen(false)
@@ -185,6 +213,14 @@ export default function App() {
     setView('dashboard')
     syncUrlForView('dashboard')
     window.scrollTo({ top: 0, behavior: 'auto' })
+    pushNotification({
+      purpose: meta.provider === 'google' ? 'Google Sign-In' : 'Auth Alert',
+      title: `Welcome, ${user?.full_name || 'Student'}`,
+      message:
+        meta.provider === 'google'
+          ? 'Signed in to LUMETRIX with your Google account.'
+          : 'Your LUMETRIX study session is active.',
+    })
   }
 
   const handleLogout = async () => {
@@ -203,6 +239,11 @@ export default function App() {
       syncUrlForView('landing')
       setIsLoggingOut(false)
       window.scrollTo({ top: 0, behavior: 'auto' })
+      pushNotification({
+        purpose: 'Session Alert',
+        title: 'Logged out safely',
+        message: 'You have been signed out of LUMETRIX.',
+      })
     }
   }
 
@@ -247,6 +288,11 @@ export default function App() {
       summaryData: data,
     }
     setUploadedMaterials((prev) => [newMaterial, ...prev.filter((m) => m.title !== data.filename)])
+    pushNotification({
+      purpose: 'Notes Ready',
+      title: 'Summary generated',
+      message: `${data.filename} (${data.short_sentence_count} short · ${data.detailed_sentence_count} detailed points) added to My Library.`,
+    })
   }
 
   const renderWorkspace = () => {
@@ -388,10 +434,13 @@ export default function App() {
     />
   ) : null
 
+  const toastLayer = <NotificationToasts notifications={toasts} onDismiss={dismissToast} />
+
   if (view === 'landing') {
     return (
       <>
         {introOverlay}
+        {toastLayer}
         <LandingPage
           onOpenLogin={() => switchView('login')}
           onOpenSignup={() => switchView('signup')}
@@ -404,6 +453,7 @@ export default function App() {
     return (
       <>
         {introOverlay}
+        {toastLayer}
         <SignupPage
           onSignupSuccess={handleAuthSuccess}
           onGoLogin={() => switchView('login')}
@@ -419,6 +469,7 @@ export default function App() {
     return (
       <>
         {introOverlay}
+        {toastLayer}
         <LoginPage
           onLoginSuccess={handleAuthSuccess}
           onGoSignup={() => switchView('signup')}
@@ -433,6 +484,7 @@ export default function App() {
   return (
     <div className={`app${sidebarExpanded ? ' app--sidebar-expanded' : ''}`}>
       {introOverlay}
+      {toastLayer}
       <a href="#main-workspace" className="skip-link focus-ring">
         Skip to main content
       </a>
@@ -447,6 +499,14 @@ export default function App() {
         uploadedMaterials={uploadedMaterials}
         theme={theme}
         onToggleTheme={toggleTheme}
+        notifications={notificationHistory}
+        onTestNotification={() =>
+          pushNotification({
+            purpose: 'Study Reminder',
+            title: 'LUMETRIX Notifications Active',
+            message: 'You will hear this alert whenever notes are summarized or study milestones complete.',
+          })
+        }
       />
 
       {drawerOpen && <div className="backdrop" aria-hidden="true" onClick={closeDrawer} />}

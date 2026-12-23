@@ -128,10 +128,10 @@ export default function Sidebar({
             </span>
             <span className="g-brand__copy">
               <span className="g-brand__name">
-                <span style={{ color: '#FFFFFF' }}>COGNIFY</span>
-                <span style={{ color: '#E879F9' }}> AI</span>
+                <span style={{ color: '#FFFFFF' }}>LUMETRI</span>
+                <span style={{ color: '#E879F9' }}>X</span>
               </span>
-              <span className="g-brand__sub">The Learning Studio</span>
+              <span className="g-brand__sub">Illuminate Your Potential.</span>
             </span>
           </button>
 

@@ -39,6 +39,14 @@ class LoginRequest(BaseModel):
     remember_me: bool = False
 
 
+class GoogleLoginRequest(BaseModel):
+    """Request body for POST /api/auth/google."""
+
+    email: str
+    full_name: str
+    remember_me: bool = True
+
+
 class UserPublic(BaseModel):
     """Public user representation (never includes password hashes)."""
 

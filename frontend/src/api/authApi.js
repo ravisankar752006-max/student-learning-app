@@ -115,6 +115,21 @@ export async function loginUser({ email, password, rememberMe = false }) {
   return data
 }
 
+export async function loginWithGoogle({ email, fullName, rememberMe = true }) {
+  const data = await requestAuthJson('/api/auth/google', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: email.trim(),
+      full_name: fullName.trim(),
+      remember_me: Boolean(rememberMe),
+    }),
+  })
+
+  storeAuthToken(data.access_token, Boolean(rememberMe))
+  return data
+}
+
 export async function fetchCurrentUser() {
   const token = getStoredAuthToken()
   if (!token) {

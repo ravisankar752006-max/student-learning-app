@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.schemas import (
     AuthResponse,
+    GoogleLoginRequest,
     LoginRequest,
     MessageResponse,
     RegisterRequest,
@@ -14,6 +15,7 @@ from app.services.auth_service import (
     DuplicateEmailError,
     InvalidCredentialsError,
     InvalidSessionError,
+    authenticate_google_user,
     authenticate_user,
     get_user_by_token,
     register_user,
@@ -105,6 +107,29 @@ def login(payload: LoginRequest) -> AuthResponse:
     except InvalidCredentialsError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    return AuthResponse(
+        access_token=result["access_token"],
+        token_type=result["token_type"],
+        expires_at=result["expires_at"],
+        user=UserPublic(**result["user"]),
+    )
+
+
+@router.post("/google", response_model=AuthResponse)
+def google_login(payload: GoogleLoginRequest) -> AuthResponse:
+    """Authenticate or provision a user via Google Sign-In and issue a Bearer session."""
+    try:
+        result = authenticate_google_user(
+            email=payload.email,
+            full_name=payload.full_name,
+            remember_me=payload.remember_me,
+        )
+    except AuthValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
 

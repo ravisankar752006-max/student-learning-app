@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import LogoMark from './LogoMark.jsx'
 
 const SEARCHABLE_SECTIONS = [
   { id: 'home', label: 'Home', keywords: 'home overview services workflow' },
@@ -19,6 +20,8 @@ export default function MobileTopBar({
   uploadedMaterials = [],
   theme = 'dark',
   onToggleTheme,
+  notifications = [],
+  onTestNotification,
 }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activePopover, setActivePopover] = useState(null) // 'notifications' | 'chat' | null
@@ -68,28 +71,30 @@ export default function MobileTopBar({
         </button>
 
         <div className="topbar__brand">
-          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1.05 }}>
+          <span className="brand-mark brand-mark--sm" aria-hidden="true" style={{ width: '34px', height: '34px', borderRadius: '10px' }}>
+            <LogoMark size={22} />
+          </span>
+          <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.05 }}>
             <span
               style={{
-                fontWeight: 900,
-                fontSize: '17px',
-                letterSpacing: '0.04em',
+                fontWeight: 800,
+                fontSize: '16px',
+                letterSpacing: '0.12em',
                 textTransform: 'uppercase',
               }}
             >
-              <span style={{ color: 'var(--on-surface)' }}>THE</span>
-              <span style={{ color: 'var(--primary)' }}>LEARNING</span>
+              <span style={{ color: 'var(--on-surface)' }}>LUMETRI</span>
+              <span style={{ color: '#e879f9' }}>X</span>
             </span>
             <span
               style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '12px',
-                fontWeight: 600,
-                letterSpacing: '0.12em',
+                fontSize: '10px',
+                fontWeight: 500,
+                letterSpacing: '0.06em',
                 color: 'var(--on-surface-variant)',
               }}
             >
-              Studio
+              Illuminate Your Potential.
             </span>
           </span>
         </div>
@@ -267,24 +272,70 @@ export default function MobileTopBar({
                   position: 'absolute',
                   top: 'calc(100% + 8px)',
                   right: 0,
-                  width: '300px',
+                  width: '340px',
                   padding: '14px',
                   zIndex: 60,
-                  boxShadow: '0 8px 24px rgba(23, 43, 58, 0.16)',
+                  boxShadow: '0 14px 36px rgba(0, 0, 0, 0.45)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px',
                 }}
               >
-                <span className="t-mono c-primary">PROGRESS NOTIFICATIONS</span>
-                <div className="t-body-sm c-surface">
-                  📚 You have <strong>{uploadedMaterials.length}</strong> study material{uploadedMaterials.length === 1 ? '' : 's'} in your library.
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <LogoMark size={20} />
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.1em' }}>
+                        LUMETRI<span style={{ color: '#e879f9' }}>X</span> ALERTS
+                      </span>
+                      <span className="t-mono" style={{ fontSize: '10px', color: 'var(--on-surface-variant)' }}>
+                        {typeof window !== 'undefined' ? window.location.host : 'lumetrix.app'}
+                      </span>
+                    </div>
+                  </div>
+                  {onTestNotification && (
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      style={{ padding: '4px 9px', fontSize: '11px' }}
+                      onClick={onTestNotification}
+                    >
+                      Test Alert
+                    </button>
+                  )}
                 </div>
-                <div className="t-body-sm c-variant">
-                  {uploadedMaterials.length > 0
-                    ? 'Great progress! Open My Library to review your latest summaries.'
-                    : 'Upload your first PDF or TXT note in Notes Summarizer to start tracking progress.'}
-                </div>
+
+                {notifications.length > 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '240px', overflowY: 'auto' }}>
+                    {notifications.slice(0, 6).map((n) => (
+                      <div
+                        key={n.id}
+                        style={{
+                          padding: '9px 10px',
+                          borderRadius: '10px',
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          border: '1px solid rgba(217, 70, 239, 0.25)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                          <strong style={{ fontSize: '12px' }}>{n.title}</strong>
+                          <span className="lum-toast__purpose">{n.purpose}</span>
+                        </div>
+                        <span style={{ fontSize: '11.5px', color: 'var(--on-surface-variant)' }}>{n.message}</span>
+                        <span className="t-mono" style={{ fontSize: '10px', color: '#9e96b5' }}>
+                          {n.url} · {n.time}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="t-body-sm c-variant">
+                    You have <strong>{uploadedMaterials.length}</strong> study material{uploadedMaterials.length === 1 ? '' : 's'} in your library.
+                  </div>
+                )}
               </div>
             )}
 

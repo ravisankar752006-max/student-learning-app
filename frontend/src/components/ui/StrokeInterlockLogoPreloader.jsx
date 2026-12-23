@@ -1,9 +1,9 @@
 import { useEffect, useId, useState } from 'react'
 
 /**
- * StrokeInterlockLogoPreloader
- * Branded intro animation for The Learning Studio.
- * Plays interlocking SVG stroke geometry + wordmark reveal, then smoothly transitions out.
+ * StrokeInterlockLogoPreloader — LUMETRIX Branded Web Intro
+ * Animates the Lumetrix L-book spine, fanning pages, orbital swoosh, 4-point star,
+ * wordmark ("LUMETRIX") and tagline ("Illuminate Your Potential."), then transitions into the app.
  */
 export default function StrokeInterlockLogoPreloader({
   height = 420,
@@ -32,44 +32,36 @@ export default function StrokeInterlockLogoPreloader({
     }
   }, [loop, durationMs, onComplete])
 
-  const handleSkip = () => {
-    if (exiting) return
-    setExiting(true)
-    setTimeout(() => {
-      if (onComplete) onComplete()
-    }, 320)
-  }
-
   return (
     <div
       className={`intro-preloader${fullScreen ? ' intro-preloader--fullscreen' : ''}${exiting ? ' is-exiting' : ''}${loop ? ' is-looping' : ''}`}
       style={fullScreen ? undefined : { height: `${height}px` }}
       role="status"
       aria-live="polite"
-      aria-label="Loading The Learning Studio"
+      aria-label="Loading LUMETRIX — Illuminate Your Potential."
     >
       <div className="intro-preloader__glow" aria-hidden="true" />
 
       <div className="intro-preloader__stage">
-        {/* Interlocking Geometric Book + L/S Emblem SVG */}
+        {/* LUMETRIX Animated Interlocking Emblem SVG */}
         <svg
           className="intro-preloader__svg"
-          viewBox="0 0 220 220"
-          width="156"
-          height="156"
+          viewBox="0 0 220 190"
+          width="184"
+          height="160"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id={`em-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={`lum-em-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#f0abfc" />
-              <stop offset="50%" stopColor="#d946ef" />
-              <stop offset="100%" stopColor="#7c3aed" />
+              <stop offset="48%" stopColor="#d946ef" />
+              <stop offset="100%" stopColor="#6d28d9" />
             </linearGradient>
-            <linearGradient id={`wh-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={`lum-wh-grad-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="100%" stopColor="#cbd5e1" />
+              <stop offset="100%" stopColor="#d4cee6" />
             </linearGradient>
-            <filter id={`stroke-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
+            <filter id={`lum-glow-${uid}`} x="-25%" y="-25%" width="150%" height="150%">
               <feGaussianBlur stdDeviation="3.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
@@ -78,125 +70,104 @@ export default function StrokeInterlockLogoPreloader({
             </filter>
           </defs>
 
-          {/* Outer precision ring */}
-          <circle
-            cx="110"
-            cy="110"
-            r="92"
-            fill="none"
-            stroke="rgba(217, 70, 239, 0.18)"
-            strokeWidth="1.25"
-          />
-
-          {/* Orbiting interlocking outer arcs */}
-          <path
-            className="intro-stroke intro-stroke--ring-a"
-            d="M 110 18 A 92 92 0 0 1 202 110"
-            fill="none"
-            stroke={`url(#em-grad-${uid})`}
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            filter={`url(#stroke-glow-${uid})`}
-          />
-          <path
-            className="intro-stroke intro-stroke--ring-b"
-            d="M 110 202 A 92 92 0 0 1 18 110"
-            fill="none"
-            stroke={`url(#wh-grad-${uid})`}
-            strokeWidth="2"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-
-          {/* Interlocking Left Book Wing + L Stroke */}
+          {/* Left L-shaped vertical book spine (stroke draw + fill fade) */}
           <path
             className="intro-stroke intro-stroke--left"
-            d="M 52 78 C 72 72, 92 78, 110 92 L 110 156 C 92 144, 72 138, 52 144 Z"
-            fill="none"
-            stroke={`url(#wh-grad-${uid})`}
-            strokeWidth="4.5"
+            d="M 68 42 L 96 24 L 96 116 C 96 126, 108 134, 114 146 C 100 135, 82 130, 68 120 Z"
+            fill="rgba(255, 255, 255, 0.14)"
+            stroke={`url(#lum-wh-grad-${uid})`}
+            strokeWidth="4.2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
 
-          {/* Interlocking Right Book Wing + Studio Ribbon */}
+          {/* Left open-book base curve */}
+          <path
+            className="intro-stroke intro-stroke--ring-b"
+            d="M 38 144 C 62 132, 90 138, 112 162 C 88 148, 58 146, 38 152"
+            fill="none"
+            stroke={`url(#lum-wh-grad-${uid})`}
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+
+          {/* Right open-book base curve */}
           <path
             className="intro-stroke intro-stroke--right"
-            d="M 168 78 C 148 72, 128 78, 110 92 L 110 156 C 128 144, 148 138, 168 144 Z"
+            d="M 114 162 C 132 136, 162 134, 186 154"
             fill="none"
-            stroke={`url(#em-grad-${uid})`}
+            stroke={`url(#lum-wh-grad-${uid})`}
             strokeWidth="4.5"
             strokeLinecap="round"
-            strokeLinejoin="round"
-            filter={`url(#stroke-glow-${uid})`}
           />
 
-          {/* Center Knowledge Crown / Interlock Arch */}
+          {/* Right fanning pages (Magenta Violet) */}
+          <path
+            className="intro-stroke intro-stroke--right"
+            d="M 118 142 C 136 120, 162 116, 180 134 L 166 108 C 146 110, 128 122, 118 142 Z"
+            fill="rgba(217, 70, 239, 0.28)"
+            stroke={`url(#lum-em-grad-${uid})`}
+            strokeWidth="3.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            filter={`url(#lum-glow-${uid})`}
+          />
+          <path
+            className="intro-stroke intro-stroke--detail"
+            d="M 122 124 C 136 108, 152 102, 166 102"
+            fill="none"
+            stroke={`url(#lum-em-grad-${uid})`}
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            filter={`url(#lum-glow-${uid})`}
+          />
+
+          {/* Sweeping orbital swoosh (Left -> Right behind star) */}
+          <path
+            className="intro-stroke intro-stroke--ring-a"
+            d="M 44 140 C 18 126, 46 80, 108 58"
+            fill="none"
+            stroke={`url(#lum-wh-grad-${uid})`}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
           <path
             className="intro-stroke intro-stroke--arch"
-            d="M 74 66 C 88 46, 132 46, 146 66"
+            d="M 112 108 C 156 80, 192 44, 170 30 C 160 24, 148 28, 138 34"
             fill="none"
-            stroke={`url(#em-grad-${uid})`}
-            strokeWidth="4"
+            stroke={`url(#lum-em-grad-${uid})`}
+            strokeWidth="4.5"
             strokeLinecap="round"
-            filter={`url(#stroke-glow-${uid})`}
+            filter={`url(#lum-glow-${uid})`}
           />
 
-          {/* Glowing Center Spark Node */}
-          <circle
+          {/* 4-Pointed Sparkle Star */}
+          <path
             className="intro-node"
-            cx="110"
-            cy="68"
-            r="5.5"
-            fill="#e879f9"
-            filter={`url(#stroke-glow-${uid})`}
-          />
-
-          {/* Inner Page Lines */}
-          <path
-            className="intro-stroke intro-stroke--detail"
-            d="M 68 100 C 80 97, 92 100, 100 106 M 68 118 C 80 115, 92 118, 100 124"
-            fill="none"
-            stroke="rgba(255,255,255,0.8)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <path
-            className="intro-stroke intro-stroke--detail"
-            d="M 152 100 C 140 97, 128 100, 120 106 M 152 118 C 140 115, 128 118, 120 124"
-            fill="none"
-            stroke="rgba(240, 171, 252, 0.9)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
+            d="M 132 18 Q 132 42 156 42 Q 132 42 132 66 Q 132 42 108 42 Q 132 42 132 18 Z"
+            fill={`url(#lum-em-grad-${uid})`}
+            filter={`url(#lum-glow-${uid})`}
           />
         </svg>
 
-        {/* Brand Wordmark */}
+        {/* LUMETRIX Brand Wordmark + Tagline */}
         <div className="intro-preloader__brand">
-          <div className="intro-preloader__wordmark">
-            <span className="intro-preloader__the">THE</span>
-            <span className="intro-preloader__learning">LEARNING</span>
+          <div className="intro-preloader__wordmark intro-preloader__wordmark--lumetrix">
+            <span className="intro-preloader__the">LUMETRI</span>
+            <span className="intro-preloader__learning">X</span>
           </div>
-          <div className="intro-preloader__studio">STUDIO</div>
+          <div className="intro-preloader__tagline-row">
+            <span className="intro-preloader__tagline-line" aria-hidden="true" />
+            <span className="intro-preloader__studio">Illuminate Your Potential.</span>
+            <span className="intro-preloader__tagline-line" aria-hidden="true" />
+          </div>
         </div>
 
         {/* Hairline Progress Bar */}
         <div className="intro-preloader__bar" aria-hidden="true">
           <div className="intro-preloader__bar-fill" />
         </div>
-
-        <span className="intro-preloader__caption">AI Study Workspace · Initializing</span>
       </div>
-
-      {fullScreen && !loop && (
-        <button
-          type="button"
-          className="intro-preloader__skip focus-ring"
-          onClick={handleSkip}
-        >
-          Skip intro →
-        </button>
-      )}
     </div>
   )
 }

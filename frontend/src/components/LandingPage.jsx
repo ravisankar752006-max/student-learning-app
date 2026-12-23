@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
+import LogoMark from './LogoMark.jsx'
 import LaptopScrollScene from './LaptopScrollScene.jsx'
 
 function clamp(v, min, max) {
@@ -91,7 +92,7 @@ const STEPS = [
     step: 'STEP 02',
     title: 'Extract clear structure',
     description:
-      'The Learning Studio cleans formatting, detects headings and definitions, and ranks the most informative ideas.',
+      'LUMETRIX cleans formatting, detects headings and definitions, and ranks the most informative ideas.',
   },
   {
     step: 'STEP 03',
@@ -221,39 +222,29 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
       <header className="pub-nav">
         <div className="pub-nav__inner">
           <a href="#top" className="brand focus-ring">
-            <img
-              src="/logo.jpg"
-              alt=""
-              width={50}
-              height={50}
-              style={{
-                width: '50px',
-                height: '50px',
-                objectFit: 'contain',
-                mixBlendMode: 'screen',
-              }}
-            />
-            <span className="brand__text" style={{ alignItems: 'center', lineHeight: 1.05 }}>
+            <span className="brand-mark brand-mark--md" aria-hidden="true" style={{ width: '44px', height: '44px', borderRadius: '12px' }}>
+              <LogoMark size={30} />
+            </span>
+            <span className="brand__text" style={{ alignItems: 'flex-start', lineHeight: 1.08 }}>
               <span
                 style={{
                   fontWeight: 800,
-                  fontSize: '15px',
-                  letterSpacing: '0.04em',
+                  fontSize: '17px',
+                  letterSpacing: '0.12em',
                   textTransform: 'uppercase',
                 }}
               >
-                <span style={{ color: '#f5f3ed' }}>THE</span>
-                <span style={{ color: '#a6d1f2' }}>LEARNING</span>
+                <span style={{ color: '#ffffff' }}>LUMETRI</span>
+                <span style={{ color: '#e879f9' }}>X</span>
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '11px',
-                  letterSpacing: '0.12em',
-                  color: '#f5f3ed',
+                  fontSize: '10.5px',
+                  letterSpacing: '0.08em',
+                  color: '#b8b2c8',
                 }}
               >
-                Studio
+                Illuminate Your Potential.
               </span>
             </span>
           </a>
@@ -413,7 +404,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
 
             <div ref={heroRef} className="pub-scroll-hero">
               <div className="pub-hero__eyebrow">
-                <span className="t-mono c-primary pub-hero__eyebrow-text">THE LEARNING STUDIO — ACADEMIC COMPANION</span>
+                <span className="t-mono c-primary pub-hero__eyebrow-text">LUMETRIX — ILLUMINATE YOUR POTENTIAL.</span>
               </div>
 
               <h1 id="pub-hero-heading" className="pub-hero__title balance">
@@ -482,7 +473,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
               Built around how students actually read and revise.
             </h2>
             <p className="t-body-lg c-variant pub-capabilities__lead">
-              Every tool in The Learning Studio is designed to reduce friction between raw course
+              Every tool in LUMETRIX is designed to reduce friction between raw course
               materials and lasting comprehension.
             </p>
           </div>
@@ -561,20 +552,13 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
       <footer className="pub-footer">
         <div className="pub-container pub-footer__inner">
           <div className="pub-footer__brand">
-            <img
-              src="/logo.jpg"
-              alt=""
-              width={40}
-              height={40}
-              style={{
-                width: '40px',
-                height: '40px',
-                objectFit: 'contain',
-                mixBlendMode: 'screen',
-              }}
-            />
-            <span className="t-title-md c-surface">The Learning Studio</span>
-            <span className="t-body-sm c-variant">— Academic Companion · © 2026</span>
+            <span className="brand-mark brand-mark--sm" aria-hidden="true" style={{ width: '36px', height: '36px', borderRadius: '10px' }}>
+              <LogoMark size={24} />
+            </span>
+            <span className="t-title-md c-surface" style={{ letterSpacing: '0.1em', fontWeight: 800 }}>
+              LUMETRI<span style={{ color: '#e879f9' }}>X</span>
+            </span>
+            <span className="t-body-sm c-variant">— Illuminate Your Potential. · © 2026</span>
           </div>
 
           <div className="pub-footer__links">

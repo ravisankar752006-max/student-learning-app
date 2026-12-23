@@ -214,7 +214,7 @@ export default function LandingScene({
         <div className="ls-stage" ref={stageRef} id="stage">
           <div className="ls-left">
             <div className="ls-hero" ref={heroRef} id="hero">
-              <div className="ls-eyebrow">● THE LEARNING STUDIO · STUDY WORKSPACE</div>
+              <div className="ls-eyebrow">● LUMETRIX · ILLUMINATE YOUR POTENTIAL.</div>
               <h1>Turn dense study notes into clear understanding.</h1>
               <p>
                 A calm, structured workspace for school, college, university, and independent
@@ -292,7 +292,7 @@ export default function LandingScene({
       </section>
 
       <section className="ls-cta" id="ls-cta">
-        <div className="ls-eyebrow">THE LEARNING STUDIO</div>
+        <div className="ls-eyebrow">LUMETRIX</div>
         <h2>Late nights, quiet focus, clear answers.</h2>
         <div className="ls-row" style={{ justifyContent: 'center' }}>
           <button type="button" className="ls-btn" onClick={onStartLearning}>
@@ -305,7 +305,7 @@ export default function LandingScene({
       </section>
 
       <footer className="ls-footer">
-        <span>© The Learning Studio</span>
+        <span>© LUMETRIX</span>
         <span>Built for focused academic revision</span>
       </footer>
     </div>

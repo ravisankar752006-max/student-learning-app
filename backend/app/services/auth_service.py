@@ -208,6 +208,62 @@ def authenticate_user(
     }
 
 
+def authenticate_google_user(
+    email: str,
+    full_name: str,
+    remember_me: bool = True,
+    db_path: Path | str | None = None,
+) -> dict:
+    """Sign in or auto-provision a user via Google Sign-In and issue a Bearer session."""
+    clean_email = normalize_email(email)
+    clean_name = validate_full_name(full_name or clean_email.split("@")[0])
+    created_at = _format_timestamp(_utc_now())
+
+    with get_db_connection(db_path) as conn:
+        row = conn.execute(
+            """
+            SELECT id, full_name, email, created_at
+            FROM users
+            WHERE email = ?;
+            """,
+            (clean_email,),
+        ).fetchone()
+
+        if row is None:
+            random_password = generate_session_token()
+            password_digest = hash_password(random_password)
+            cursor = conn.execute(
+                """
+                INSERT INTO users (full_name, email, password_hash, created_at)
+                VALUES (?, ?, ?, ?);
+                """,
+                (clean_name, clean_email, password_digest, created_at),
+            )
+            user_id = int(cursor.lastrowid)
+            user_public = {
+                "id": user_id,
+                "full_name": clean_name,
+                "email": clean_email,
+                "created_at": created_at,
+            }
+        else:
+            user_id = int(row["id"])
+            user_public = _public_user(row)
+
+        raw_token, expires_at = _create_session(
+            conn,
+            user_id=user_id,
+            remember_me=remember_me,
+        )
+
+    return {
+        "access_token": raw_token,
+        "token_type": "bearer",
+        "expires_at": expires_at,
+        "user": user_public,
+    }
+
+
 def get_user_by_token(
     raw_token: str,
     db_path: Path | str | None = None,

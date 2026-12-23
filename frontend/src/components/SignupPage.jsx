@@ -2,6 +2,7 @@ import { useState } from 'react'
 import LogoMark from './LogoMark.jsx'
 import Icon from './Icon.jsx'
 import AuthReadingAnimation from './AuthReadingAnimation.jsx'
+import GoogleLoginButton from './GoogleLoginButton.jsx'
 import { registerUser } from '../api/authApi.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -100,20 +101,22 @@ export default function SignupPage({
       </a>
 
       {/* Editorial left panel with interactive 3D Globe (desktop) */}
-      <aside className="auth-aside auth-aside--globe" aria-label="The Learning Studio overview">
+      <aside className="auth-aside auth-aside--globe" aria-label="LUMETRIX overview">
         <div className="auth-aside__top">
           <button
             type="button"
             className="auth-brand focus-ring"
             onClick={onBackLanding}
-            aria-label="Return to The Learning Studio landing page"
+            aria-label="Return to LUMETRIX landing page"
           >
             <span className="auth-brand__mark" aria-hidden="true">
-              <LogoMark size={20} />
+              <LogoMark size={24} />
             </span>
             <span className="brand__text">
-              <span className="t-title-md auth-aside__brand-name">The Learning</span>
-              <span className="t-label-md auth-aside__brand-sub">Studio</span>
+              <span className="t-title-md auth-aside__brand-name" style={{ letterSpacing: '0.12em', fontWeight: 800 }}>
+                LUMETRI<span style={{ color: '#e879f9' }}>X</span>
+              </span>
+              <span className="t-label-md auth-aside__brand-sub">Illuminate Your Potential.</span>
             </span>
           </button>
         </div>
@@ -141,7 +144,9 @@ export default function SignupPage({
             <span className="brand-mark brand-mark--sm" aria-hidden="true">
               <LogoMark size={18} />
             </span>
-            <span className="t-title-md c-surface">The Learning Studio</span>
+            <span className="t-title-md c-surface" style={{ letterSpacing: '0.1em', fontWeight: 800 }}>
+              LUMETRI<span style={{ color: '#e879f9' }}>X</span>
+            </span>
           </button>
 
           <div className="auth-topbar__actions">
@@ -332,7 +337,7 @@ export default function SignupPage({
                     aria-describedby={errors.acceptedTerms ? 'signup-terms-error' : undefined}
                   />
                   <span className="t-body-sm c-variant">
-                    I agree to the Terms of Service and Privacy Policy for The Learning Studio.
+                    I agree to the Terms of Service and Privacy Policy for LUMETRIX.
                   </span>
                 </label>
                 {errors.acceptedTerms && (
@@ -358,6 +363,8 @@ export default function SignupPage({
                 <Icon name={isSubmitting ? 'hourglass_top' : 'arrow_forward'} size={18} />
               </button>
             </form>
+
+            <GoogleLoginButton onSuccess={onSignupSuccess} label="Sign up with Google" />
 
             <div className="auth-card__foot">
               <p className="t-body-sm c-variant">
