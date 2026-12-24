@@ -214,11 +214,18 @@ export default function App() {
     syncUrlForView('dashboard')
     window.scrollTo({ top: 0, behavior: 'auto' })
     pushNotification({
-      purpose: meta.provider === 'google' ? 'Google Sign-In' : 'Auth Alert',
-      title: `Welcome, ${user?.full_name || 'Student'}`,
-      message:
-        meta.provider === 'google'
-          ? 'Signed in to LUMETRIX with your Google account.'
+      purpose: meta.isNewUser
+        ? 'Welcome Invitation'
+        : meta.provider === 'otp'
+          ? 'OTP Verified'
+          : meta.provider === 'google'
+            ? 'Google Sign-In'
+            : 'Auth Alert',
+      title: `Welcome to LUMETRIX, ${user?.full_name || 'Student'}!`,
+      message: meta.isNewUser
+        ? `Account saved! A branded Welcome to LUMETRIX invitation email has been prepared for ${user?.email}.`
+        : meta.provider === 'google'
+          ? `Signed in with Google (${user?.email}).`
           : 'Your LUMETRIX study session is active.',
     })
   }

@@ -7,6 +7,9 @@ from app.schemas import (
     GoogleLoginRequest,
     LoginRequest,
     MessageResponse,
+    OtpRequest,
+    OtpRequestResponse,
+    OtpVerifyRequest,
     RegisterRequest,
     UserPublic,
 )
@@ -21,6 +24,7 @@ from app.services.auth_service import (
     register_user,
     revoke_session,
 )
+from app.services.otp_service import request_email_otp, verify_email_otp
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -87,6 +91,8 @@ def register(payload: RegisterRequest) -> AuthResponse:
         token_type=result["token_type"],
         expires_at=result["expires_at"],
         user=UserPublic(**result["user"]),
+        is_new_user=bool(result.get("is_new_user", True)),
+        welcome_email_sent=bool(result.get("welcome_email_sent", False)),
     )
 
 
@@ -120,9 +126,10 @@ def login(payload: LoginRequest) -> AuthResponse:
 
 @router.post("/google", response_model=AuthResponse)
 def google_login(payload: GoogleLoginRequest) -> AuthResponse:
-    """Authenticate or provision a user via Google Sign-In and issue a Bearer session."""
+    """Authenticate or provision a user via Google Sign-In (GIS JWT or email) and issue a Bearer session."""
     try:
         result = authenticate_google_user(
+            credential=payload.credential,
             email=payload.email,
             full_name=payload.full_name,
             remember_me=payload.remember_me,
@@ -132,12 +139,67 @@ def google_login(payload: GoogleLoginRequest) -> AuthResponse:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
 
     return AuthResponse(
         access_token=result["access_token"],
         token_type=result["token_type"],
         expires_at=result["expires_at"],
         user=UserPublic(**result["user"]),
+        is_new_user=bool(result.get("is_new_user", False)),
+        welcome_email_sent=bool(result.get("welcome_email_sent", False)),
+    )
+
+
+@router.post("/otp/request", response_model=OtpRequestResponse)
+def request_otp(payload: OtpRequest) -> OtpRequestResponse:
+    """Generate and send a 6-digit email verification OTP."""
+    try:
+        result = request_email_otp(
+            email=payload.email,
+            full_name=payload.full_name,
+        )
+    except AuthValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+
+    return OtpRequestResponse(**result)
+
+
+@router.post("/otp/verify", response_model=AuthResponse)
+def verify_otp(payload: OtpVerifyRequest) -> AuthResponse:
+    """Verify the 6-digit email OTP, persist user login details to MongoDB/SQLite, and issue a session."""
+    try:
+        result = verify_email_otp(
+            email=payload.email,
+            otp=payload.otp,
+            full_name=payload.full_name,
+            remember_me=payload.remember_me,
+        )
+    except AuthValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    return AuthResponse(
+        access_token=result["access_token"],
+        token_type=result["token_type"],
+        expires_at=result["expires_at"],
+        user=UserPublic(**result["user"]),
+        is_new_user=bool(result.get("is_new_user", False)),
+        welcome_email_sent=bool(result.get("welcome_email_sent", False)),
     )
 
 

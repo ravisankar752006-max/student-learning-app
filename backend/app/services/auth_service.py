@@ -1,9 +1,11 @@
 """Authentication business logic: user registration, login, session lookup, and logout."""
 
 from datetime import datetime, timedelta, timezone
+import os
 from pathlib import Path
 import re
 import sqlite3
+import httpx
 
 from app.services.auth_db import get_db_connection
 from app.services.auth_security import (
@@ -14,6 +16,8 @@ from app.services.auth_security import (
     hash_token,
     verify_password,
 )
+from app.services.email_service import send_welcome_email
+from app.services.mongo_store import upsert_mongo_user
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MAX_EMAIL_LENGTH = 254
@@ -154,10 +158,15 @@ def register_user(
         user_id = int(cursor.lastrowid)
         raw_token, expires_at = _create_session(conn, user_id=user_id, remember_me=False)
 
+    upsert_mongo_user(email=clean_email, full_name=clean_name, auth_provider="password")
+    welcome_sent = send_welcome_email(clean_email, clean_name)
+
     return {
         "access_token": raw_token,
         "token_type": "bearer",
         "expires_at": expires_at,
+        "is_new_user": True,
+        "welcome_email_sent": welcome_sent,
         "user": {
             "id": user_id,
             "full_name": clean_name,
@@ -208,16 +217,56 @@ def authenticate_user(
     }
 
 
+def verify_google_id_token(credential: str) -> tuple[str, str]:
+    """Verify a Google Identity Services JWT credential via Google's tokeninfo endpoint."""
+    if not credential or not credential.strip():
+        raise AuthValidationError("Google credential token is required.")
+
+    try:
+        resp = httpx.get(
+            "https://oauth2.googleapis.com/tokeninfo",
+            params={"id_token": credential.strip()},
+            timeout=10.0,
+        )
+    except httpx.HTTPError as exc:
+        raise InvalidCredentialsError(
+            "Could not reach Google to verify your sign-in token. Please try again."
+        ) from exc
+
+    if resp.status_code != 200:
+        raise InvalidCredentialsError("Google sign-in token is invalid or expired.")
+
+    payload = resp.json()
+    expected_aud = os.getenv("GOOGLE_CLIENT_ID") or os.getenv("VITE_GOOGLE_CLIENT_ID")
+    if expected_aud and payload.get("aud") != expected_aud:
+        raise InvalidCredentialsError("Google token audience does not match this application.")
+
+    if str(payload.get("email_verified", "")).lower() != "true":
+        raise InvalidCredentialsError("Your Google account email must be verified.")
+
+    email = payload.get("email") or ""
+    full_name = payload.get("name") or payload.get("given_name") or email.split("@")[0]
+    return email, full_name
+
+
 def authenticate_google_user(
-    email: str,
-    full_name: str,
+    credential: str | None = None,
+    email: str | None = None,
+    full_name: str | None = None,
     remember_me: bool = True,
     db_path: Path | str | None = None,
 ) -> dict:
     """Sign in or auto-provision a user via Google Sign-In and issue a Bearer session."""
+    if credential:
+        email, full_name = verify_google_id_token(credential)
+
+    if not email:
+        raise AuthValidationError("Google account email is required.")
+
     clean_email = normalize_email(email)
     clean_name = validate_full_name(full_name or clean_email.split("@")[0])
     created_at = _format_timestamp(_utc_now())
+    is_new_user = False
 
     with get_db_connection(db_path) as conn:
         row = conn.execute(
@@ -230,6 +279,7 @@ def authenticate_google_user(
         ).fetchone()
 
         if row is None:
+            is_new_user = True
             random_password = generate_session_token()
             password_digest = hash_password(random_password)
             cursor = conn.execute(
@@ -256,10 +306,19 @@ def authenticate_google_user(
             remember_me=remember_me,
         )
 
+    upsert_mongo_user(
+        email=clean_email,
+        full_name=user_public["full_name"],
+        auth_provider="google",
+    )
+    welcome_sent = send_welcome_email(clean_email, user_public["full_name"]) if is_new_user else False
+
     return {
         "access_token": raw_token,
         "token_type": "bearer",
         "expires_at": expires_at,
+        "is_new_user": is_new_user,
+        "welcome_email_sent": welcome_sent,
         "user": user_public,
     }
 

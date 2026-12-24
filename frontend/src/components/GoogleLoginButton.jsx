@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { loginWithGoogle } from '../api/authApi.js'
+import { useEffect, useRef, useState } from 'react'
+import { loginWithGoogle, requestEmailOtp, verifyEmailOtp } from '../api/authApi.js'
 import LogoMark from './LogoMark.jsx'
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
 
 function GoogleIcon() {
   return (
@@ -14,21 +16,103 @@ function GoogleIcon() {
 }
 
 export default function GoogleLoginButton({ onSuccess, label = 'Continue with Google' }) {
-  const [modalOpen, setModalOpen] = useState(false)
-  const [googleEmail, setGoogleEmail] = useState('')
-  const [googleName, setGoogleName] = useState('')
+  const gsiBtnRef = useRef(null)
+  const [modalMode, setModalMode] = useState(null) // 'google' | 'otp' | null
+  const [otpStep, setOtpStep] = useState('email') // 'email' | 'code'
+  const [email, setEmail] = useState('')
+  const [fullName, setFullName] = useState('')
+  const [otp, setOtp] = useState('')
+  const [infoMsg, setInfoMsg] = useState('')
+  const [devOtp, setDevOtp] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return undefined
+    let active = true
+
+    const handleCredentialResponse = async (response) => {
+      if (!active || !response?.credential) return
+      setError('')
+      setLoading(true)
+      try {
+        const data = await loginWithGoogle({
+          credential: response.credential,
+          rememberMe: true,
+        })
+        if (onSuccess) {
+          onSuccess(data.user, {
+            provider: 'google',
+            isNewUser: Boolean(data.is_new_user),
+            welcomeEmailSent: Boolean(data.welcome_email_sent),
+          })
+        }
+      } catch (err) {
+        setError(err.message || 'Google sign-in failed. Please try again.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    const initGsi = () => {
+      const gsi = window.google?.accounts?.id
+      if (!gsi || !gsiBtnRef.current) return false
+      gsi.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCredentialResponse,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true,
+      })
+      gsiBtnRef.current.innerHTML = ''
+      gsi.renderButton(gsiBtnRef.current, {
+        type: 'standard',
+        theme: 'filled_black',
+        size: 'large',
+        text: label.toLowerCase().includes('up') ? 'signup_with' : 'continue_with',
+        shape: 'rectangular',
+        width: gsiBtnRef.current.offsetWidth || 380,
+      })
+      try {
+        gsi.prompt()
+      } catch {
+        // Ignore prompt suppression.
+      }
+      return true
+    }
+
+    if (!initGsi()) {
+      const interval = setInterval(() => {
+        if (initGsi()) clearInterval(interval)
+      }, 250)
+      return () => {
+        active = false
+        clearInterval(interval)
+      }
+    }
+    return () => {
+      active = false
+    }
+  }, [label, onSuccess])
+
+  const openModal = (mode) => {
+    setModalMode(mode)
+    setOtpStep('email')
+    setOtp('')
+    setInfoMsg('')
+    setDevOtp('')
+    setError('')
+    setLoading(false)
+  }
+
   const handleGoogleSubmit = async (e) => {
     e.preventDefault()
-    const cleanEmail = googleEmail.trim()
+    const cleanEmail = email.trim()
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setError('Please enter a valid Google email address.')
       return
     }
-
-    const derivedName = googleName.trim() || cleanEmail.split('@')[0].replace(/[._-]+/g, ' ')
+    const derivedName = fullName.trim() || cleanEmail.split('@')[0].replace(/[._-]+/g, ' ')
     setError('')
     setLoading(true)
     try {
@@ -37,10 +121,68 @@ export default function GoogleLoginButton({ onSuccess, label = 'Continue with Go
         fullName: derivedName,
         rememberMe: true,
       })
-      setModalOpen(false)
-      if (onSuccess) onSuccess(data.user, { provider: 'google' })
+      setModalMode(null)
+      if (onSuccess) {
+        onSuccess(data.user, {
+          provider: 'google',
+          isNewUser: Boolean(data.is_new_user),
+          welcomeEmailSent: Boolean(data.welcome_email_sent),
+        })
+      }
     } catch (err) {
       setError(err.message || 'Google sign-in failed. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRequestOtp = async (e) => {
+    e.preventDefault()
+    const cleanEmail = email.trim()
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    setError('')
+    setLoading(true)
+    try {
+      const res = await requestEmailOtp({ email: cleanEmail, fullName })
+      setInfoMsg(res.message || `A 6-digit verification OTP was sent to ${cleanEmail}.`)
+      setDevOtp(res.dev_otp || '')
+      setOtpStep('code')
+    } catch (err) {
+      setError(err.message || 'Could not send verification OTP.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault()
+    const cleanOtp = otp.replace(/\D/g, '')
+    if (cleanOtp.length !== 6) {
+      setError('Please enter the 6-digit verification OTP.')
+      return
+    }
+    setError('')
+    setLoading(true)
+    try {
+      const data = await verifyEmailOtp({
+        email: email.trim(),
+        otp: cleanOtp,
+        fullName,
+        rememberMe: true,
+      })
+      setModalMode(null)
+      if (onSuccess) {
+        onSuccess(data.user, {
+          provider: 'otp',
+          isNewUser: Boolean(data.is_new_user),
+          welcomeEmailSent: Boolean(data.welcome_email_sent),
+        })
+      }
+    } catch (err) {
+      setError(err.message || 'OTP verification failed.')
     } finally {
       setLoading(false)
     }
@@ -49,95 +191,248 @@ export default function GoogleLoginButton({ onSuccess, label = 'Continue with Go
   return (
     <>
       <div className="auth-divider">or</div>
-      <button
-        type="button"
-        className="auth-google-btn focus-ring"
-        onClick={() => {
-          setError('')
-          setModalOpen(true)
-        }}
-      >
-        <GoogleIcon />
-        <span>{label}</span>
-      </button>
 
-      {modalOpen && (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {GOOGLE_CLIENT_ID ? (
+          <div
+            ref={gsiBtnRef}
+            style={{ width: '100%', minHeight: '44px', display: 'flex', justifyContent: 'center' }}
+          />
+        ) : (
+          <button
+            type="button"
+            className="auth-google-btn focus-ring"
+            onClick={() => openModal('google')}
+          >
+            <GoogleIcon />
+            <span>{label}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="btn btn--secondary auth-secondary-btn t-label-md focus-ring"
+          onClick={() => openModal('otp')}
+        >
+          <span>Sign in with Email OTP</span>
+        </button>
+      </div>
+
+      {modalMode && (
         <div
           className="google-modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="google-signin-title"
-          onClick={() => !loading && setModalOpen(false)}
+          aria-labelledby="auth-modal-title"
+          onClick={() => !loading && setModalMode(null)}
         >
           <div className="google-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <GoogleIcon />
-                <strong id="google-signin-title" style={{ fontSize: '15px' }}>
-                  Sign in with Google
+                <strong id="auth-modal-title" style={{ fontSize: '15px' }}>
+                  {modalMode === 'google'
+                    ? 'Sign in with Google'
+                    : otpStep === 'email'
+                      ? 'Email OTP Verification'
+                      : 'Enter 6-Digit OTP'}
                 </strong>
               </div>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#e879f9', fontWeight: 700 }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '12px',
+                  color: '#e879f9',
+                  fontWeight: 700,
+                }}
+              >
                 <LogoMark size={18} />
                 LUMETRIX
               </span>
             </div>
 
-            <p style={{ margin: 0, fontSize: '13px', color: '#c4bed6', lineHeight: 1.45 }}>
-              Choose your Google account to continue to <strong>LUMETRIX</strong>.
-            </p>
+            {modalMode === 'google' && (
+              <form onSubmit={handleGoogleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <p style={{ margin: 0, fontSize: '13px', color: '#c4bed6', lineHeight: 1.45 }}>
+                  Sign in with your Google account. New accounts are saved to the database and receive a branded{' '}
+                  <strong style={{ color: '#f0abfc' }}>Welcome to LUMETRIX</strong> invitation email.
+                </p>
 
-            <form onSubmit={handleGoogleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
-                <span>Google Email</span>
-                <input
-                  type="email"
-                  className="c-input"
-                  value={googleEmail}
-                  onChange={(e) => setGoogleEmail(e.target.value)}
-                  placeholder="yourname@gmail.com"
-                  autoFocus
-                  required
-                />
-              </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
+                  <span>Google Email</span>
+                  <input
+                    type="email"
+                    className="c-input"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="yourname@gmail.com"
+                    autoFocus
+                    required
+                  />
+                </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
-                <span>Display Name (optional)</span>
-                <input
-                  type="text"
-                  className="c-input"
-                  value={googleName}
-                  onChange={(e) => setGoogleName(e.target.value)}
-                  placeholder="Alex Rivera"
-                />
-              </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
+                  <span>Full Name</span>
+                  <input
+                    type="text"
+                    className="c-input"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Your Name"
+                    required
+                  />
+                </label>
 
-              {error && (
-                <div className="notice notice--error" role="alert" style={{ padding: '8px 10px', fontSize: '12.5px' }}>
-                  {error}
+                {error && (
+                  <div className="notice notice--error" role="alert" style={{ padding: '8px 10px', fontSize: '12.5px' }}>
+                    {error}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary t-label-md"
+                    style={{ flex: 1 }}
+                    disabled={loading}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn--primary t-label-md" style={{ flex: 1 }} disabled={loading}>
+                    {loading ? 'Signing in...' : 'Continue with Google'}
+                  </button>
                 </div>
-              )}
+              </form>
+            )}
 
-              <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                <button
-                  type="button"
-                  className="btn btn--secondary t-label-md"
-                  style={{ flex: 1 }}
-                  disabled={loading}
-                  onClick={() => setModalOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn--primary t-label-md"
-                  style={{ flex: 1 }}
-                  disabled={loading}
-                >
-                  {loading ? 'Signing in...' : 'Continue'}
-                </button>
-              </div>
-            </form>
+            {modalMode === 'otp' && otpStep === 'email' && (
+              <form onSubmit={handleRequestOtp} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <p style={{ margin: 0, fontSize: '13px', color: '#c4bed6', lineHeight: 1.45 }}>
+                  Enter your email ID to receive a 6-digit verification OTP and authenticate your LUMETRIX account.
+                </p>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
+                  <span>Email ID</span>
+                  <input
+                    type="email"
+                    className="c-input"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="yourname@gmail.com"
+                    autoFocus
+                    required
+                  />
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
+                  <span>Full Name (optional)</span>
+                  <input
+                    type="text"
+                    className="c-input"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Alex Rivera"
+                  />
+                </label>
+
+                {error && (
+                  <div className="notice notice--error" role="alert" style={{ padding: '8px 10px', fontSize: '12.5px' }}>
+                    {error}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary t-label-md"
+                    style={{ flex: 1 }}
+                    disabled={loading}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn--primary t-label-md" style={{ flex: 1 }} disabled={loading}>
+                    {loading ? 'Sending OTP...' : 'Send OTP'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {modalMode === 'otp' && otpStep === 'code' && (
+              <form onSubmit={handleVerifyOtp} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <p style={{ margin: 0, fontSize: '12.5px', color: '#c4bed6', lineHeight: 1.45 }}>{infoMsg}</p>
+
+                {devOtp && (
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      background: 'rgba(217, 70, 239, 0.16)',
+                      border: '1px solid rgba(232, 121, 249, 0.45)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: '12.5px',
+                    }}
+                  >
+                    <span>Verification OTP Code:</span>
+                    <strong className="t-mono" style={{ fontSize: '16px', letterSpacing: '0.2em', color: '#ffffff' }}>
+                      {devOtp}
+                    </strong>
+                  </div>
+                )}
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '12.5px' }}>
+                  <span>6-Digit Verification OTP</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    className="c-input"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    style={{
+                      textAlign: 'center',
+                      fontSize: '20px',
+                      letterSpacing: '0.35em',
+                      fontFamily: 'var(--font-mono)',
+                      fontWeight: 700,
+                    }}
+                    autoFocus
+                    required
+                  />
+                </label>
+
+                {error && (
+                  <div className="notice notice--error" role="alert" style={{ padding: '8px 10px', fontSize: '12.5px' }}>
+                    {error}
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                  <button
+                    type="button"
+                    className="btn btn--secondary t-label-md"
+                    style={{ flex: 1 }}
+                    disabled={loading}
+                    onClick={() => {
+                      setOtpStep('email')
+                      setOtp('')
+                      setError('')
+                    }}
+                  >
+                    Back
+                  </button>
+                  <button type="submit" className="btn btn--primary t-label-md" style={{ flex: 1 }} disabled={loading}>
+                    {loading ? 'Verifying...' : 'Verify & Log In'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

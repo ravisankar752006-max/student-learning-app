@@ -40,10 +40,38 @@ class LoginRequest(BaseModel):
 
 
 class GoogleLoginRequest(BaseModel):
-    """Request body for POST /api/auth/google."""
+    """Request body for POST /api/auth/google (accepts Google GIS JWT credential or local fallback)."""
+
+    credential: str | None = None
+    email: str | None = None
+    full_name: str | None = None
+    remember_me: bool = True
+
+
+class OtpRequest(BaseModel):
+    """Request body for POST /api/auth/otp/request."""
 
     email: str
-    full_name: str
+    full_name: str | None = None
+
+
+class OtpRequestResponse(BaseModel):
+    """Response model for POST /api/auth/otp/request."""
+
+    email: str
+    message: str
+    expires_in_minutes: int
+    delivery_mode: str
+    dev_otp: str | None = None
+    database: str
+
+
+class OtpVerifyRequest(BaseModel):
+    """Request body for POST /api/auth/otp/verify."""
+
+    email: str
+    otp: str
+    full_name: str | None = None
     remember_me: bool = True
 
 
@@ -63,6 +91,8 @@ class AuthResponse(BaseModel):
     token_type: str
     expires_at: str
     user: UserPublic
+    is_new_user: bool = False
+    welcome_email_sent: bool = False
 
 
 class MessageResponse(BaseModel):

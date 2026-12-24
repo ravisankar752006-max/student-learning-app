@@ -92,4 +92,24 @@ def init_auth_db(db_path: Path | str | None = None) -> Path:
             ON auth_sessions (user_id);
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS email_otps (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL,
+                full_name TEXT NOT NULL,
+                code_hash TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                verified INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL
+            );
+            """
+        )
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_email_otps_email
+            ON email_otps (email);
+            """
+        )
     return resolved_path

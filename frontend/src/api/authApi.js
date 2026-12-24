@@ -115,13 +115,44 @@ export async function loginUser({ email, password, rememberMe = false }) {
   return data
 }
 
-export async function loginWithGoogle({ email, fullName, rememberMe = true }) {
+export async function loginWithGoogle({ credential, email, fullName, rememberMe = true }) {
+  const body = credential
+    ? { credential, remember_me: Boolean(rememberMe) }
+    : {
+        email: (email || '').trim(),
+        full_name: (fullName || '').trim(),
+        remember_me: Boolean(rememberMe),
+      }
+
   const data = await requestAuthJson('/api/auth/google', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+  storeAuthToken(data.access_token, Boolean(rememberMe))
+  return data
+}
+
+export async function requestEmailOtp({ email, fullName = '' }) {
+  return requestAuthJson('/api/auth/otp/request', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email: email.trim(),
-      full_name: fullName.trim(),
+      email: (email || '').trim(),
+      full_name: (fullName || '').trim() || null,
+    }),
+  })
+}
+
+export async function verifyEmailOtp({ email, otp, fullName = '', rememberMe = true }) {
+  const data = await requestAuthJson('/api/auth/otp/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: (email || '').trim(),
+      otp: (otp || '').trim(),
+      full_name: (fullName || '').trim() || null,
       remember_me: Boolean(rememberMe),
     }),
   })
