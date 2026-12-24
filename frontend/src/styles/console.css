@@ -1408,3 +1408,216 @@
 .c-grid--inbox > .c-card {
   height: 100%;
 }
+
+/* ==========================================================================
+   Animated File Uploader (@itsankitverma style adapted to LUMETRIX theme)
+   ========================================================================== */
+@keyframes fuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fuBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes fuSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fu-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: fuFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fu-dropzone {
+  width: 100%;
+  min-height: 152px;
+  padding: 26px 20px;
+  border-radius: 16px;
+  border: 2px dashed rgba(217, 70, 239, 0.38);
+  background: linear-gradient(155deg, rgba(36, 12, 52, 0.42) 0%, rgba(10, 6, 18, 0.62) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, transform 180ms ease, box-shadow 200ms ease;
+}
+
+.fu-dropzone:hover,
+.fu-dropzone.is-dragging {
+  border-color: #e879f9;
+  background: linear-gradient(155deg, rgba(56, 16, 82, 0.58) 0%, rgba(16, 8, 28, 0.78) 100%);
+  box-shadow: 0 0 28px rgba(217, 70, 239, 0.22);
+  transform: translateY(-1px);
+}
+
+.fu-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.24), rgba(124, 58, 237, 0.28));
+  border: 1px solid rgba(232, 121, 249, 0.45);
+  color: #f0abfc;
+  margin-bottom: 4px;
+  animation: fuBounce 1.8s ease-in-out infinite;
+}
+
+.fu-dropzone__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.fu-browse {
+  color: #e879f9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fu-dropzone__hint {
+  font-size: 12px;
+  color: #b8b2c8;
+}
+
+.fu-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(217, 70, 239, 0.34);
+  animation: fuFadeIn 300ms ease both;
+}
+
+.fu-preview__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(217, 70, 239, 0.18);
+  color: #f0abfc;
+  flex-shrink: 0;
+}
+
+.fu-preview__meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fu-preview__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fu-preview__size {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: #b8b2c8;
+}
+
+.fu-preview__remove {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.fu-preview__remove:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.28);
+  color: #ffffff;
+}
+
+.fu-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  animation: fuFadeIn 240ms ease both;
+}
+
+.fu-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed 0%, #d946ef 60%, #f0abfc 100%);
+  box-shadow: 0 0 14px rgba(217, 70, 239, 0.65);
+  transition: width 240ms ease;
+}
+
+.fu-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+  color: #8e85a8;
+  cursor: not-allowed;
+  transition: transform 140ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.fu-submit.is-ready {
+  background: linear-gradient(135deg, #c026d3 0%, #7c3aed 100%);
+  border-color: rgba(232, 121, 249, 0.55);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(192, 38, 211, 0.36);
+}
+
+.fu-submit.is-ready:hover {
+  background: linear-gradient(135deg, #d946ef 0%, #8b5cf6 100%);
+}
+
+.fu-submit.is-ready:active {
+  transform: scale(0.98);
+}
+
+.fu-spin {
+  animation: fuSpin 0.85s linear infinite;
+}

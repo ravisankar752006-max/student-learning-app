@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
+import FileUploader from './ui/FileUploader.jsx'
 import {
   askStudioQuestion,
   createStudioSession,
@@ -352,29 +353,8 @@ export default function InteractiveLearningStudio({
 
   if (!session) {
     return (
-      <section className="card studio-empty" aria-label="Start an Interactive Learning Studio session">
-        {hiddenUploadInput}
-        <div
-          className={`dropzone studio-dropzone${isDragging ? ' is-dragging' : ''}`}
-          role="button"
-          tabIndex={0}
-          onClick={() => uploadInputRef.current?.click()}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              uploadInputRef.current?.click()
-            }
-          }}
-          onDragOver={(event) => {
-            event.preventDefault()
-            setIsDragging(true)
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-        >
-          <span className="icon-box badge--primary">
-            <Icon name="auto_awesome" size={24} />
-          </span>
+      <section className="card studio-empty" aria-label="Start an Interactive Learning Studio session" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <h2 className="t-headline-md c-surface">
             Upload your study notes to start Q&amp;A + Interactive Quiz
           </h2>
@@ -383,21 +363,17 @@ export default function InteractiveLearningStudio({
             generate interactive multiple-choice quizzes, check your score, and review missed
             concepts in one continuous session.
           </p>
-          <div className="studio-empty__actions">
-            <button
-              type="button"
-              className="btn btn--primary t-label-lg focus-ring-offset"
-              onClick={(event) => {
-                event.stopPropagation()
-                uploadInputRef.current?.click()
-              }}
-              disabled={isUploading}
-            >
-              <Icon name="upload_file" size={18} />
-              <span>{isUploading ? 'Processing Notes...' : 'Upload PDF / TXT Notes'}</span>
-            </button>
-          </div>
         </div>
+
+        <FileUploader
+          inputRef={uploadInputRef}
+          title="Upload PDF or TXT study notes for Interactive Learning Studio"
+          hint="Supports PDF & TXT study notes · Max 10 MB"
+          actionLabel="Upload & Start Studio"
+          uploadingLabel="Processing Notes..."
+          isUploading={isUploading}
+          onUploadFile={handleFileUpload}
+        />
 
         {error && (
           <div className="notice notice--error" role="alert">

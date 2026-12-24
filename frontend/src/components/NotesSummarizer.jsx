@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import FileUploader from './ui/FileUploader.jsx'
 import { summarizeStudyFile, validateStudyFile } from '../api/summarizeApi.js'
 
 function formatFileSize(bytes) {
@@ -128,15 +129,6 @@ export default function NotesSummarizer({ fileInputRef, onSummaryReady }) {
         </div>
 
         <div className="summarizer__actions">
-          <input
-            ref={fileInputRef}
-            id="study-file-input"
-            type="file"
-            accept=".pdf,.txt,application/pdf,text/plain"
-            className="sr-only"
-            onChange={handleFileChange}
-            aria-label="Upload a PDF or TXT study file"
-          />
           <button
             type="button"
             className="btn btn--primary t-label-lg focus-ring-offset"
@@ -160,38 +152,17 @@ export default function NotesSummarizer({ fileInputRef, onSummaryReady }) {
         </div>
       </div>
 
-      {/* Accessible drag-and-drop / click upload zone */}
-      <div
-        role="button"
-        tabIndex={0}
-        className={`dropzone focus-ring${isDragging ? ' is-dragging' : ''}`}
-        aria-label="Drop a PDF or TXT file here, or press Enter to browse files"
-        onClick={handleOpenPicker}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault()
-            handleOpenPicker()
-          }
-        }}
-        onDragOver={(event) => {
-          event.preventDefault()
-          setIsDragging(true)
-        }}
-        onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-      >
-        <Icon name="cloud_upload" size={24} className="c-primary" />
-        <div className="dropzone__text">
-          <span className="t-title-md c-surface">
-            {selectedFile
-              ? `${selectedFile.name} (${formatFileSize(selectedFile.size)})`
-              : 'Drop your PDF or TXT notes here, or click Add PDF / TXT'}
-          </span>
-          <span className="t-body-sm c-variant">
-            Supports multi-page PDFs and UTF-8 TXT files · Max 10 MB · Keyboard &amp; screen-reader friendly
-          </span>
-        </div>
-      </div>
+      {/* Animated File Uploader */}
+      <FileUploader
+        inputRef={fileInputRef}
+        title="Upload PDF or TXT study notes"
+        hint="Supports multi-page PDFs and UTF-8 TXT files · Max 10 MB"
+        actionLabel="Summarize Notes"
+        uploadingLabel="Extracting & Summarizing..."
+        isUploading={isLoading}
+        onUploadFile={processFile}
+        onClear={handleClear}
+      />
 
       {/* Live status & error feedback */}
       <div aria-live="polite" className="summarizer__status">
