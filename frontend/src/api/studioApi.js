@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
 const ALLOWED_EXTENSIONS = ['.pdf', '.txt']
@@ -57,7 +57,7 @@ export async function createStudioSession(file) {
     })
   } catch {
     throw new Error(
-      `Unable to reach the Learning Studio backend at ${API_BASE_URL}. Make sure the FastAPI server is running.`,
+      'Unable to reach the LUMETRIX backend right now. Please try again in a moment.',
     )
   }
 
@@ -69,7 +69,7 @@ export async function getStudioSession(sessionId) {
   try {
     response = await fetch(`${API_BASE_URL}/api/studio/sessions/${encodeURIComponent(sessionId)}`)
   } catch {
-    throw new Error(`Unable to reach the Learning Studio backend at ${API_BASE_URL}.`)
+    throw new Error('Unable to reach the LUMETRIX backend right now.')
   }
 
   return parseApiResponse(response, 'Could not load the active learning session.')
@@ -87,7 +87,7 @@ export async function askStudioQuestion(sessionId, question) {
       },
     )
   } catch {
-    throw new Error(`Unable to reach the Learning Studio backend at ${API_BASE_URL}.`)
+    throw new Error('Unable to reach the LUMETRIX backend right now.')
   }
 
   return parseApiResponse(response, 'Could not answer your question right now.')
@@ -108,7 +108,7 @@ export async function generateStudioQuiz(sessionId, { numQuestions = 5, topic = 
       },
     )
   } catch {
-    throw new Error(`Unable to reach the Learning Studio backend at ${API_BASE_URL}.`)
+    throw new Error('Unable to reach the LUMETRIX backend right now.')
   }
 
   return parseApiResponse(response, 'Could not generate a quiz from these notes.')
@@ -126,7 +126,7 @@ export async function submitStudioQuiz(sessionId, quizId, answers) {
       },
     )
   } catch {
-    throw new Error(`Unable to reach the Learning Studio backend at ${API_BASE_URL}.`)
+    throw new Error('Unable to reach the LUMETRIX backend right now.')
   }
 
   return parseApiResponse(response, 'Could not grade your quiz answers right now.')
