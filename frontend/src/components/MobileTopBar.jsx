@@ -6,10 +6,8 @@ const SEARCHABLE_SECTIONS = [
   { id: 'home', label: 'Home', keywords: 'home overview services workflow' },
   { id: 'library', label: 'My Library', keywords: 'library notes pdf files materials' },
   { id: 'summarizer', label: 'Notes Summarizer', keywords: 'summarize summary pdf txt upload' },
-  { id: 'quiz', label: 'Quiz & Practice', keywords: 'quiz practice test questions' },
-  { id: 'concepts', label: 'Concept Explorer', keywords: 'concept explorer definitions' },
+  { id: 'studio', label: 'AI Quiz & Studio', keywords: 'quiz practice test questions ai companion' },
   { id: 'planner', label: 'Study Planner', keywords: 'planner schedule tasks' },
-  { id: 'companion', label: 'AI Learning Companion', keywords: 'ai bot chat doubt' },
   { id: 'profile', label: 'User Dashboard', keywords: 'profile account user details' },
 ]
 
@@ -24,11 +22,7 @@ export default function MobileTopBar({
   onTestNotification,
 }) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [activePopover, setActivePopover] = useState(null) // 'notifications' | 'chat' | null
-  const [doubtInput, setDoubtInput] = useState('')
-  const [chatMessages, setChatMessages] = useState([
-    { role: 'bot', text: 'Hi! Ask me any study doubt or concept question and I will help clarify it.' },
-  ])
+  const [activePopover, setActivePopover] = useState(null) // 'notifications' | null
 
   const trimmedQuery = searchQuery.trim().toLowerCase()
   const sectionMatches = trimmedQuery
@@ -39,21 +33,6 @@ export default function MobileTopBar({
   const materialMatches = trimmedQuery
     ? uploadedMaterials.filter((m) => (m.title || m.filename || '').toLowerCase().includes(trimmedQuery))
     : []
-
-  const handleSendDoubt = (e) => {
-    e.preventDefault()
-    const q = doubtInput.trim()
-    if (!q) return
-    setChatMessages((prev) => [
-      ...prev,
-      { role: 'user', text: q },
-      {
-        role: 'bot',
-        text: `Great question about "${q}". Tip: Upload your related PDF in Notes Summarizer to extract key definitions, or break it down step-by-step in Concept Explorer.`,
-      },
-    ])
-    setDoubtInput('')
-  }
 
   return (
     <header className="topbar">
@@ -230,15 +209,6 @@ export default function MobileTopBar({
             <button
               type="button"
               className="icon-btn focus-ring"
-              aria-label="Doubt Clarification Bot"
-              onClick={() => setActivePopover((p) => (p === 'chat' ? null : 'chat'))}
-              style={{ borderRadius: '50%' }}
-            >
-              <Icon name="chat" size={18} />
-            </button>
-            <button
-              type="button"
-              className="icon-btn focus-ring"
               aria-label="Progress Notifications"
               onClick={() => setActivePopover((p) => (p === 'notifications' ? null : 'notifications'))}
               style={{ borderRadius: '50%' }}
@@ -336,62 +306,6 @@ export default function MobileTopBar({
                     You have <strong>{uploadedMaterials.length}</strong> study material{uploadedMaterials.length === 1 ? '' : 's'} in your library.
                   </div>
                 )}
-              </div>
-            )}
-
-            {activePopover === 'chat' && (
-              <div
-                className="card"
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 8px)',
-                  right: 0,
-                  width: '320px',
-                  padding: '14px',
-                  zIndex: 60,
-                  boxShadow: '0 8px 24px rgba(23, 43, 58, 0.16)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                }}
-              >
-                <span className="t-mono c-primary">DOUBT CLARIFICATION BOT</span>
-                <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {chatMessages.map((msg, i) => (
-                    <div
-                      key={i}
-                      className="t-body-sm"
-                      style={{
-                        padding: '8px 10px',
-                        borderRadius: '8px',
-                        background: msg.role === 'user' ? 'var(--primary)' : 'var(--surface-container)',
-                        color: msg.role === 'user' ? '#ffffff' : 'var(--on-surface)',
-                        alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
-                        maxWidth: '90%',
-                      }}
-                    >
-                      {msg.text}
-                    </div>
-                  ))}
-                </div>
-                <form onSubmit={handleSendDoubt} style={{ display: 'flex', gap: '6px' }}>
-                  <input
-                    type="text"
-                    value={doubtInput}
-                    onChange={(e) => setDoubtInput(e.target.value)}
-                    placeholder="Ask a doubt..."
-                    style={{
-                      flex: 1,
-                      padding: '6px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--outline-variant)',
-                      fontSize: '13px',
-                    }}
-                  />
-                  <button type="submit" className="btn btn--primary t-label-md" style={{ padding: '6px 12px' }}>
-                    Send
-                  </button>
-                </form>
               </div>
             )}
           </div>

@@ -5,7 +5,6 @@ import {
   LibraryBig,
   LogOut,
   Menu,
-  Network,
   Settings2,
   Sparkles,
   X,
@@ -17,7 +16,6 @@ const MAIN_NAV_ITEMS = [
   { id: 'library', label: 'My Library', href: '#library', IconComponent: LibraryBig },
   { id: 'summarizer', label: 'Notes Summarizer', href: '#summarizer', IconComponent: FileText },
   { id: 'studio', label: 'AI Quiz & Studio', href: '#studio', IconComponent: Sparkles },
-  { id: 'concepts', label: 'Concept Explorer', href: '#concepts', IconComponent: Network },
   { id: 'planner', label: 'Study Planner', href: '#planner', IconComponent: CalendarDays },
 ]
 

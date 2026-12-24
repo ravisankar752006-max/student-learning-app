@@ -14,7 +14,6 @@ import NotificationToasts, {
 import {
   NotesSummarizerView,
   LibraryView,
-  ConceptExplorerView,
   StudyPlannerView,
   InteractiveStudioView,
 } from './components/WorkspaceViews.jsx'
@@ -384,16 +383,6 @@ export default function App() {
             onSessionChange={handleStudioSessionChange}
             inputRef={companionInputRef}
             analytics={analytics}
-          />
-        )
-
-      case 'concepts':
-        return (
-          <ConceptExplorerView
-            analytics={analytics}
-            studioSession={studioSession}
-            onOpenSummarizer={() => navigateTo('summarizer')}
-            onOpenStudio={() => navigateTo('studio')}
           />
         )
 
