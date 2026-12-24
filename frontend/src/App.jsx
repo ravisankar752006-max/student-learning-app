@@ -19,6 +19,17 @@ import {
   InteractiveStudioView,
 } from './components/WorkspaceViews.jsx'
 import { fetchCurrentUser, getStoredAuthToken, logoutUser } from './api/authApi.js'
+import {
+  addUserTask,
+  createEmptyAnalytics,
+  deleteUserTask,
+  loadUserAnalytics,
+  recordStudioProgress,
+  recordStudyMinutes,
+  recordSummarizedDocument,
+  saveUserAnalytics,
+  toggleUserTask,
+} from './utils/userAnalytics.js'
 
 const DESKTOP_BREAKPOINT = 768
 
@@ -77,6 +88,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [uploadedMaterials, setUploadedMaterials] = useState([])
   const [studioSession, setStudioSession] = useState(null)
+  const [analytics, setAnalytics] = useState(() => createEmptyAnalytics())
   const [toasts, setToasts] = useState([])
   const [notificationHistory, setNotificationHistory] = useState([])
   const [largeText, setLargeText] = useState(() => localStorage.getItem('studio_large_text') === '1')
@@ -156,8 +168,40 @@ export default function App() {
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
 
   useEffect(() => {
-    document.title = VIEW_TITLES[view] || 'The Learning Studio'
+    document.title = VIEW_TITLES[view] || 'LUMETRIX'
   }, [view])
+
+  // Load logged-in user's real analytics & record active study minutes while on dashboard
+  useEffect(() => {
+    if (!currentUser?.email) {
+      setAnalytics(createEmptyAnalytics())
+      return undefined
+    }
+    const loaded = loadUserAnalytics(currentUser.email)
+    setAnalytics(loaded)
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        setAnalytics((prev) => {
+          const next = recordStudyMinutes(prev, 1)
+          saveUserAnalytics(currentUser.email, next)
+          return next
+        })
+      }
+    }, 60000)
+
+    return () => clearInterval(timer)
+  }, [currentUser?.email])
+
+  const updateAnalytics = (updater) => {
+    setAnalytics((prev) => {
+      const next = updater(prev)
+      if (currentUser?.email) {
+        saveUserAnalytics(currentUser.email, next)
+      }
+      return next
+    })
+  }
 
   useEffect(() => {
     if (!drawerOpen) return
@@ -295,11 +339,19 @@ export default function App() {
       summaryData: data,
     }
     setUploadedMaterials((prev) => [newMaterial, ...prev.filter((m) => m.title !== data.filename)])
+    updateAnalytics((prev) => recordSummarizedDocument(prev, data))
     pushNotification({
       purpose: 'Notes Ready',
       title: 'Summary generated',
       message: `${data.filename} (${data.short_sentence_count} short · ${data.detailed_sentence_count} detailed points) added to My Library.`,
     })
+  }
+
+  const handleStudioSessionChange = (nextSession) => {
+    setStudioSession(nextSession)
+    if (nextSession) {
+      updateAnalytics((prev) => recordStudioProgress(prev, nextSession))
+    }
   }
 
   const renderWorkspace = () => {
@@ -309,7 +361,7 @@ export default function App() {
           <NotesSummarizerView
             fileInputRef={fileInputRef}
             onSummaryReady={handleSummaryReady}
-            uploadedMaterials={uploadedMaterials}
+            analytics={analytics}
             onOpenStudio={() => navigateTo('studio')}
           />
         )
@@ -317,8 +369,9 @@ export default function App() {
       case 'library':
         return (
           <LibraryView
-            uploadedMaterials={uploadedMaterials}
+            analytics={analytics}
             onAddPdf={triggerAddPdf}
+            onOpenStudio={() => navigateTo('studio')}
           />
         )
 
@@ -328,21 +381,31 @@ export default function App() {
         return (
           <InteractiveStudioView
             session={studioSession}
-            onSessionChange={setStudioSession}
+            onSessionChange={handleStudioSessionChange}
             inputRef={companionInputRef}
+            analytics={analytics}
           />
         )
 
       case 'concepts':
         return (
           <ConceptExplorerView
+            analytics={analytics}
+            studioSession={studioSession}
             onOpenSummarizer={() => navigateTo('summarizer')}
             onOpenStudio={() => navigateTo('studio')}
           />
         )
 
       case 'planner':
-        return <StudyPlannerView />
+        return (
+          <StudyPlannerView
+            analytics={analytics}
+            onAddTask={(title, subject) => updateAnalytics((prev) => addUserTask(prev, title, subject))}
+            onToggleTask={(id) => updateAnalytics((prev) => toggleUserTask(prev, id))}
+            onDeleteTask={(id) => updateAnalytics((prev) => deleteUserTask(prev, id))}
+          />
+        )
 
       case 'profile':
         return (
@@ -418,11 +481,12 @@ export default function App() {
         return (
           <HomeOverview
             user={currentUser}
-            uploadedMaterials={uploadedMaterials}
+            analytics={analytics}
             onOpenSummarizer={() => navigateTo('summarizer')}
             onAddPdf={triggerAddPdf}
             onOpenStudio={() => navigateTo('studio')}
             onOpenLibrary={() => navigateTo('library')}
+            onOpenPlanner={() => navigateTo('planner')}
           />
         )
 

@@ -28,6 +28,68 @@ def get_db_path(db_path: Path | str | None = None) -> Path:
     return DEFAULT_DB_PATH
 
 
+_INITIALIZED_PATHS: set[str] = set()
+
+
+def _create_tables(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS auth_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            token_hash TEXT NOT NULL UNIQUE,
+            user_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            revoked_at TEXT,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_auth_sessions_token_hash
+        ON auth_sessions (token_hash);
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id
+        ON auth_sessions (user_id);
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS email_otps (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            full_name TEXT NOT NULL,
+            code_hash TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            verified INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_email_otps_email
+        ON email_otps (email);
+        """
+    )
+
+
 @contextmanager
 def get_db_connection(db_path: Path | str | None = None) -> Iterator[sqlite3.Connection]:
     """
@@ -43,6 +105,10 @@ def get_db_connection(db_path: Path | str | None = None) -> Iterator[sqlite3.Con
     conn.row_factory = sqlite3.Row
     try:
         conn.execute("PRAGMA foreign_keys = ON;")
+        path_key = str(resolved_path.resolve())
+        if path_key not in _INITIALIZED_PATHS:
+            _create_tables(conn)
+            _INITIALIZED_PATHS.add(path_key)
         yield conn
         conn.commit()
     except Exception:
@@ -53,63 +119,8 @@ def get_db_connection(db_path: Path | str | None = None) -> Iterator[sqlite3.Con
 
 
 def init_auth_db(db_path: Path | str | None = None) -> Path:
-    """Create the users and auth_sessions tables if they do not already exist."""
+    """Create the users, auth_sessions, and email_otps tables if they do not already exist."""
     resolved_path = get_db_path(db_path)
     with get_db_connection(resolved_path) as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                full_name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            );
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS auth_sessions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                token_hash TEXT NOT NULL UNIQUE,
-                user_id INTEGER NOT NULL,
-                created_at TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                revoked_at TEXT,
-                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-            );
-            """
-        )
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS idx_auth_sessions_token_hash
-            ON auth_sessions (token_hash);
-            """
-        )
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS idx_auth_sessions_user_id
-            ON auth_sessions (user_id);
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS email_otps (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT NOT NULL,
-                full_name TEXT NOT NULL,
-                code_hash TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                attempts INTEGER NOT NULL DEFAULT 0,
-                verified INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL
-            );
-            """
-        )
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS idx_email_otps_email
-            ON email_otps (email);
-            """
-        )
+        _create_tables(conn)
     return resolved_path

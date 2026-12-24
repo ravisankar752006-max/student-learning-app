@@ -4,14 +4,18 @@ from datetime import datetime, timezone
 import os
 from typing import Any
 
-from pymongo import MongoClient
-from pymongo.errors import PyMongoError
+try:
+    from pymongo import MongoClient
+    from pymongo.errors import PyMongoError
+except ImportError:
+    MongoClient = None  # type: ignore[assignment]
+    PyMongoError = Exception  # type: ignore[assignment,misc]
 
 MONGODB_URI_ENV = "MONGODB_URI"
 MONGODB_DB_ENV = "MONGODB_DB_NAME"
 DEFAULT_DB_NAME = "lumetrix_db"
 
-_cached_client: MongoClient | None = None
+_cached_client: Any = None
 _mongo_checked: bool = False
 _mongo_available: bool = False
 
@@ -27,7 +31,10 @@ def get_mongo_db():
     """
     global _cached_client, _mongo_checked, _mongo_available
 
-    uri = os.getenv(MONGODB_URI_ENV, "mongodb://localhost:27017").strip()
+    if MongoClient is None:
+        return None
+
+    uri = os.getenv(MONGODB_URI_ENV, "").strip()
     if not uri:
         return None
 
