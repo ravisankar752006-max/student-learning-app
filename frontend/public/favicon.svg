@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a0b29" />
+      <stop offset="100%" stop-color="#06050a" />
+    </linearGradient>
+    <linearGradient id="violet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0abfc" />
+      <stop offset="48%" stop-color="#d946ef" />
+      <stop offset="100%" stop-color="#6d28d9" />
+    </linearGradient>
+    <linearGradient id="white" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#d8d4e8" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="28" fill="url(#bg)" />
+  <rect x="2" y="2" width="116" height="116" rx="26" stroke="#d946ef" stroke-opacity="0.45" stroke-width="3" />
+  <path d="M36 28 L52 18 L52 72 C52 78, 59 83, 63 89 C55 83, 44 80, 36 74 Z" fill="url(#white)" />
+  <path d="M18 82 C32 76, 48 80, 61 95 C47 86, 30 85, 18 88 Z" fill="url(#white)" />
+  <path d="M62 95 C72 80, 90 78, 105 90 C90 83, 74 86, 62 98 Z" fill="url(#white)" />
+  <path d="M65 82 C75 70, 89 67, 101 76 C96 71, 92 64, 88 60 C77 62, 68 70, 65 82 Z" fill="url(#violet)" />
+  <path d="M66 72 C75 62, 85 59, 93 62 L88 55 C79 56, 70 62, 66 72 Z" fill="url(#violet)" opacity="0.9" />
+  <path d="M22 80 C8 72, 24 46, 56 36" stroke="url(#white)" stroke-width="4" stroke-linecap="round" fill="none" />
+  <path d="M62 63 C88 46, 108 26, 95 20 C89 17, 81 19, 76 23" stroke="url(#violet)" stroke-width="4.5" stroke-linecap="round" fill="none" />
+  <path d="M72 16 Q72 28 84 28 Q72 28 72 40 Q72 28 60 28 Q72 28 72 16 Z" fill="url(#violet)" />
+</svg>
