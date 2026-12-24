@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { loginWithGoogle, requestEmailOtp, verifyEmailOtp } from '../api/authApi.js'
 import LogoMark from './LogoMark.jsx'
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || ''
+const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  '40135485471-7038shvr27rnto6oe058582k3lcm9l67.apps.googleusercontent.com'
 
 function GoogleIcon() {
   return (
