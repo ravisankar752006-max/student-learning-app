@@ -76,7 +76,17 @@ async function requestAuthJson(path, options = {}) {
   }
 
   if (!response.ok) {
-    const detail = payload?.detail || `Authentication request failed (HTTP ${response.status}).`
+    const rawDetail = payload?.detail
+    let detail = `Authentication request failed (HTTP ${response.status}).`
+    if (typeof rawDetail === 'string' && rawDetail.trim()) {
+      detail = rawDetail
+    } else if (Array.isArray(rawDetail) && rawDetail.length > 0) {
+      detail = rawDetail
+        .map((item) => (typeof item === 'string' ? item : item?.msg || JSON.stringify(item)))
+        .join(' ')
+    } else if (rawDetail && typeof rawDetail === 'object') {
+      detail = rawDetail.msg || JSON.stringify(rawDetail)
+    }
     const httpError = new Error(detail)
     httpError.status = response.status
     throw httpError

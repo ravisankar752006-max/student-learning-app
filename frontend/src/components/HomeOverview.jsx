@@ -1,86 +1,108 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import ContinueLearning from './ContinueLearning.jsx'
+import UpcomingTasks from './UpcomingTasks.jsx'
 import {
   ActivityHeatmap,
   AreaLineChart,
   RadialGauge,
   StatusDonutChart,
 } from './ConsoleCharts.jsx'
-import {
-  HEATMAP_SLOTS,
-  buildHeatmapRows,
-  buildStudyHoursSeries,
-  computeSummaryMetrics,
-} from '../utils/userAnalytics.js'
 
-function EmptyGraphState({ icon, title, subtitle, actionLabel, onAction }) {
-  return (
-    <div
-      style={{
-        minHeight: '165px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        gap: '8px',
-        padding: '18px 12px',
-        borderRadius: '10px',
-        background: 'rgba(255, 255, 255, 0.025)',
-        border: '1px dashed rgba(217, 70, 239, 0.28)',
-      }}
-    >
-      <Icon name={icon} size={24} className="c-primary" />
-      <strong style={{ fontSize: '13.5px', color: 'var(--on-surface)' }}>{title}</strong>
-      <p style={{ margin: 0, fontSize: '12px', color: 'var(--on-surface-variant)', maxWidth: '300px' }}>
-        {subtitle}
-      </p>
-      {actionLabel && onAction && (
-        <button type="button" className="btn btn--secondary" style={{ marginTop: '4px', padding: '6px 12px', fontSize: '12px' }} onClick={onAction}>
-          {actionLabel}
-        </button>
-      )}
-    </div>
-  )
+const STUDY_SERIES = {
+  '7d': {
+    hours: '14.2 hrs',
+    hoursDelta: '+9%',
+    score: '84%',
+    scoreDelta: '+5%',
+    data: [
+      { label: 'Mon', value: 1.8 },
+      { label: 'Tue', value: 2.4 },
+      { label: 'Wed', value: 2.1 },
+      { label: 'Thu', value: 1.6 },
+      { label: 'Fri', value: 2.8 },
+      { label: 'Sat', value: 2.0 },
+      { label: 'Sun', value: 1.5 },
+    ],
+  },
+  '14d': {
+    hours: '28.6 hrs',
+    hoursDelta: '+14%',
+    score: '86%',
+    scoreDelta: '+8%',
+    data: [
+      { label: 'D1', value: 1.4 },
+      { label: 'D2', value: 1.9 },
+      { label: 'D3', value: 1.6 },
+      { label: 'D4', value: 2.3 },
+      { label: 'D5', value: 2.1 },
+      { label: 'D6', value: 2.7 },
+      { label: 'D7', value: 2.2 },
+      { label: 'D8', value: 1.9 },
+      { label: 'D9', value: 2.5 },
+      { label: 'D10', value: 2.9 },
+      { label: 'D11', value: 2.4 },
+      { label: 'D12', value: 3.1 },
+      { label: 'D13', value: 2.6 },
+      { label: 'D14', value: 3.0 },
+    ],
+  },
+  '30d': {
+    hours: '62.4 hrs',
+    hoursDelta: '+18%',
+    score: '89%',
+    scoreDelta: '+11%',
+    data: [
+      { label: 'W1', value: 11.2 },
+      { label: 'W2', value: 14.5 },
+      { label: 'W3', value: 17.8 },
+      { label: 'W4', value: 18.9 },
+    ],
+  },
 }
+
+const HEATMAP_COLS = ['8a', '9a', '10a', '11a', '12p', '2p', '4p', '6p', '7p', '8p', '9p', '10p']
+const HEATMAP_ROWS = [
+  { day: 'Mon', cells: [0, 1, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1] },
+  { day: 'Tue', cells: [1, 1, 2, 2, 1, 0, 2, 4, 4, 3, 2, 0] },
+  { day: 'Wed', cells: [0, 2, 3, 1, 0, 1, 3, 3, 4, 4, 2, 1] },
+  { day: 'Thu', cells: [0, 1, 1, 2, 1, 1, 2, 2, 3, 3, 1, 0] },
+  { day: 'Fri', cells: [1, 2, 3, 2, 1, 2, 3, 4, 4, 3, 2, 1] },
+  { day: 'Sat', cells: [0, 0, 2, 3, 2, 2, 3, 2, 2, 1, 0, 0] },
+  { day: 'Sun', cells: [0, 0, 1, 2, 2, 1, 2, 3, 2, 1, 0, 0] },
+]
 
 export default function HomeOverview({
   user,
-  analytics,
+  uploadedMaterials = [],
   onOpenSummarizer,
   onAddPdf,
   onOpenStudio,
   onOpenLibrary,
-  onOpenPlanner,
 }) {
   const [range, setRange] = useState('14d')
-  const days = range === '7d' ? 7 : range === '30d' ? 30 : 14
-
-  const series = buildStudyHoursSeries(analytics, days)
-  const heatmapRows = buildHeatmapRows(analytics)
-  const metrics = computeSummaryMetrics(analytics)
-
-  const hasStudyTime = series.totalMinutes > 0
-  const hasAnyStatus =
-    metrics.completedTasks + metrics.pendingTasks + metrics.docsCount + metrics.quizzesCount > 0
+  const series = STUDY_SERIES[range]
+  const totalMaterials = 3 + uploadedMaterials.length
+  const masteryPct = Math.min(96, 82 + uploadedMaterials.length * 2)
 
   const statusSegments = [
-    { label: 'Notes Summarized', value: metrics.docsCount, color: '#d946ef' },
-    { label: 'Quizzes Taken', value: metrics.quizzesCount, color: '#8b5cf6' },
-    { label: 'Tasks Completed', value: metrics.completedTasks, color: '#f472b6' },
-    { label: 'Tasks Pending', value: metrics.pendingTasks, color: '#ffffff' },
+    { label: 'Completed', value: 64 + uploadedMaterials.length, color: '#d946ef' },
+    { label: 'In Progress', value: 38, color: '#8b5cf6' },
+    { label: 'Review Due', value: 24, color: '#f472b6' },
+    { label: 'Queued', value: 16, color: '#ffffff' },
   ]
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* Console Page Header (matches Video Frame 00:00 / 00:02) */}
       <header className="console-head">
         <div className="console-head__copy">
           <div className="console-head__title-row">
             <h1 className="console-head__title">Learning Overview</h1>
-            <span className="c-status c-status--emerald">Live User Analytics</span>
+            <span className="c-status c-status--emerald">Live Studio</span>
           </div>
           <p className="console-head__sub">
-            Welcome, {user?.full_name || 'Student'} — all metrics below reflect your real activity on LUMETRIX.
+            Welcome back, {user?.full_name || 'Student'} — track your study velocity, AI mastery rate, and revision focus.
           </p>
         </div>
 
@@ -108,34 +130,30 @@ export default function HomeOverview({
         </div>
       </header>
 
-      {/* Top Row: Real Study Hours Trend + Real AI Mastery Gauge */}
+      {/* Top Row: Area Trend Chart + Glowing Radial Mastery Gauge */}
       <div className="c-grid c-grid--overview-top">
-        <section className="c-card" aria-label="Your study hours and quiz accuracy">
+        <section className="c-card" aria-label="Study velocity and quiz score">
           <div className="c-card__head">
             <div className="c-kpi-row">
               <div className="c-kpi">
-                <span className="c-kpi__label">Study Time</span>
+                <span className="c-kpi__label">Study Hours</span>
                 <div className="c-kpi__value-row">
-                  <span className="c-kpi__value">
-                    {series.totalMinutes < 60 ? `${series.totalMinutes} min` : `${series.totalHours} hrs`}
-                  </span>
-                  <span className="c-delta c-delta--up">Live</span>
+                  <span className="c-kpi__value">{series.hours}</span>
+                  <span className="c-delta c-delta--up">{series.hoursDelta}</span>
                 </div>
               </div>
               <div className="c-kpi">
                 <span className="c-kpi__label">Avg Quiz Score</span>
                 <div className="c-kpi__value-row">
-                  <span className="c-kpi__value">
-                    {metrics.quizzesCount > 0 ? `${metrics.avgQuizScore}%` : '—'}
-                  </span>
-                  <span className="c-delta c-delta--info">{metrics.quizzesCount} taken</span>
+                  <span className="c-kpi__value">{series.score}</span>
+                  <span className="c-delta c-delta--up">{series.scoreDelta}</span>
                 </div>
               </div>
               <div className="c-kpi">
-                <span className="c-kpi__label">My Notes</span>
+                <span className="c-kpi__label">Library Notes</span>
                 <div className="c-kpi__value-row">
-                  <span className="c-kpi__value">{metrics.docsCount}</span>
-                  <span className="c-delta c-delta--up">Saved</span>
+                  <span className="c-kpi__value">{totalMaterials}</span>
+                  <span className="c-delta c-delta--info">Active</span>
                 </div>
               </div>
             </div>
@@ -145,153 +163,110 @@ export default function HomeOverview({
             </button>
           </div>
 
-          {hasStudyTime ? (
-            <AreaLineChart data={series.points} unit=" hrs" color="#d946ef" />
-          ) : (
-            <EmptyGraphState
-              icon="show_chart"
-              title="No study hours logged yet"
-              subtitle="Your study time chart updates automatically as you summarize notes, ask AI questions, or complete quizzes."
-              actionLabel="Upload First Note"
-              onAction={onAddPdf}
-            />
-          )}
+          <AreaLineChart data={series.data} unit=" hrs" color="#d946ef" />
         </section>
 
-        <section className="c-card" aria-label="Your mastery rate">
+        <section className="c-card" aria-label="AI Mastery Rate">
           <div className="c-card__head">
             <div>
-              <h2 className="c-card__title">Mastery Rate</h2>
-              <p className="c-card__sub">Computed from your quiz scores &amp; tasks</p>
+              <h2 className="c-card__title">AI Mastery Rate</h2>
+              <p className="c-card__sub">Concept recall &amp; quiz accuracy</p>
             </div>
+            <span className="c-delta c-delta--up">+6%</span>
           </div>
 
           <div className="c-gauge">
-            <RadialGauge
-              value={metrics.masteryPct}
-              label="Mastery Rate"
-              sublabel={metrics.totalSessions > 0 ? 'Your progress' : 'Start studying'}
-            />
+            <RadialGauge value={masteryPct} label="AI Mastery Rate" sublabel="Goal completion" />
             <div className="c-gauge__footer">
-              <span style={{ color: 'var(--on-surface-variant)' }}>Completed activities</span>
-              <strong style={{ fontSize: '16px', fontFamily: 'var(--font-mono)' }}>
-                {metrics.totalSessions}
-              </strong>
+              <span style={{ color: 'var(--on-surface-variant)' }}>Sessions completed</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <strong style={{ fontSize: '16px', fontFamily: 'var(--font-mono)' }}>
+                  {142 + uploadedMaterials.length}
+                </strong>
+                <span className="c-delta c-delta--up">+14%</span>
+              </div>
             </div>
           </div>
         </section>
       </div>
 
-      {/* Middle Row: Real Study Activity Heatmap + Real Status Donut */}
+      {/* Middle Row: Study Activity Heatmap + Module Status Donut */}
       <div className="c-grid c-grid--overview-bottom">
-        <section className="c-card" aria-label="Your study activity heatmap">
+        <section className="c-card" aria-label="Study activity heatmap">
           <div className="c-card__head">
             <div>
               <h2 className="c-card__title">Study Activity Heatmap</h2>
-              <p className="c-card__sub">Tracks your real active minutes by day and hour</p>
+              <p className="c-card__sub">Peak focused revision hours across the week</p>
             </div>
-            <span className="c-status c-status--cyan">{series.totalMinutes} min tracked</span>
+            <span className="c-status c-status--cyan">Peak: 7p – 9p</span>
           </div>
-          <ActivityHeatmap rows={heatmapRows} cols={HEATMAP_SLOTS} />
+          <ActivityHeatmap rows={HEATMAP_ROWS} cols={HEATMAP_COLS} />
         </section>
 
-        <section className="c-card" aria-label="Your study status breakdown">
+        <section className="c-card" aria-label="Module and task status">
           <div className="c-card__head">
             <div>
-              <h2 className="c-card__title">Activity Breakdown</h2>
-              <p className="c-card__sub">Your summaries, quizzes &amp; planner tasks</p>
+              <h2 className="c-card__title">Study Status Breakdown</h2>
+              <p className="c-card__sub">Tasks, flashcards &amp; chapter notes</p>
             </div>
-            <button type="button" className="console-pill is-active" onClick={onOpenPlanner}>
-              Planner
+            <button type="button" className="console-pill is-active" onClick={onOpenLibrary}>
+              Library
             </button>
           </div>
-          {hasAnyStatus ? (
-            <StatusDonutChart segments={statusSegments} totalLabel="Total" />
-          ) : (
-            <EmptyGraphState
-              icon="donut_large"
-              title="No activities recorded yet"
-              subtitle="Upload a study note, take an AI quiz, or add a study task to populate your live breakdown."
-              actionLabel="Open Study Planner"
-              onAction={onOpenPlanner}
-            />
-          )}
+          <StatusDonutChart segments={statusSegments} totalLabel="Items" />
         </section>
       </div>
 
-      {/* Bottom Row: User's Real Recent Notes & Real Tasks */}
-      <div className="c-grid c-grid--2">
-        <section className="c-card" aria-label="Your recent summarized notes">
-          <div className="c-card__head">
-            <div>
-              <h2 className="c-card__title">Your Recent Notes</h2>
-              <p className="c-card__sub">{analytics.documents.length} uploaded document(s)</p>
+      {/* Bottom Row: Existing Continue Learning + Upcoming Tasks */}
+      <div id="library" className="lower">
+        <ContinueLearning uploadedMaterials={uploadedMaterials} onAddPdf={onAddPdf} />
+        <div className="lower__side" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gutter-md)', height: '100%' }}>
+          <UpcomingTasks />
+          <section className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h3 className="t-title-md c-surface">Weekly Study Pulse</h3>
+              <span className="t-mono" style={{ fontSize: '12px', color: '#e879f9' }}>5 DAY STREAK</span>
             </div>
-            <button type="button" className="console-pill is-active" onClick={onOpenLibrary}>
-              View Library
-            </button>
-          </div>
-
-          {analytics.documents.length > 0 ? (
-            <div className="c-note-list">
-              {analytics.documents.slice(0, 4).map((doc) => (
-                <div key={doc.id} className="c-note-item is-active" style={{ cursor: 'default' }}>
-                  <span className="c-note-item__title">{doc.filename}</span>
-                  <div className="c-note-item__meta">
-                    <span>{doc.fileType} · {doc.totalSentences} sentences</span>
-                    <span style={{ color: '#f0abfc', fontWeight: 600 }}>{doc.compressionPct}% distilled</span>
-                  </div>
+            <p className="t-body-sm c-variant">
+              You&rsquo;ve completed 4 of 5 planned revision blocks this week.
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
+                <span className="c-variant">Weekly target</span>
+                <span className="t-mono c-surface">80%</span>
+              </div>
+              <div style={{ height: '6px', borderRadius: '999px', background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+                <div style={{ width: '80%', height: '100%', borderRadius: '999px', background: 'linear-gradient(90deg, #a855f7, #e879f9)' }} />
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '6px', paddingTop: '4px' }}>
+              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, i) => (
+                <div
+                  key={i}
+                  style={{
+                    textAlign: 'center',
+                    padding: '6px 0',
+                    borderRadius: '8px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    background: i < 5 ? 'rgba(168, 85, 247, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                    border: i < 5 ? '1px solid rgba(232, 121, 249, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)',
+                    color: i < 5 ? '#f5d0fe' : 'var(--on-surface-variant)',
+                  }}
+                >
+                  {day}
                 </div>
               ))}
             </div>
-          ) : (
-            <EmptyGraphState
-              icon="upload_file"
-              title="Your library is empty"
-              subtitle="Upload your PDF or TXT study notes to generate summaries and start tracking analytics."
-              actionLabel="Upload Notes"
-              onAction={onAddPdf}
-            />
-          )}
-        </section>
+          </section>
 
-        <section className="c-card" aria-label="Your study tasks">
-          <div className="c-card__head">
-            <div>
-              <h2 className="c-card__title">Your Study Tasks</h2>
-              <p className="c-card__sub">
-                {metrics.completedTasks} of {metrics.totalTasks} completed
-              </p>
-            </div>
-            <button type="button" className="console-pill is-active" onClick={onOpenPlanner}>
-              Manage Tasks
-            </button>
-          </div>
-
-          {analytics.tasks.length > 0 ? (
-            <div className="c-note-list">
-              {analytics.tasks.slice(0, 4).map((t) => (
-                <div key={t.id} className={`c-note-item${t.done ? ' is-active' : ''}`} style={{ cursor: 'default' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', gap: '8px' }}>
-                    <span className="c-note-item__title" style={{ textDecoration: t.done ? 'line-through' : 'none' }}>
-                      {t.done ? '✓ ' : '○ '}
-                      {t.title}
-                    </span>
-                    <span className="c-tag">{t.subject}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyGraphState
-              icon="calendar_today"
-              title="No tasks scheduled yet"
-              subtitle="Add your own study tasks in Study Planner to track completion progress."
-              actionLabel="Add Study Tasks"
-              onAction={onOpenPlanner}
-            />
-          )}
-        </section>
+          <section className="card" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '8px', flex: 1 }}>
+            <span className="t-mono" style={{ fontSize: '11px', color: '#e879f9' }}>STUDY TIP</span>
+            <p className="t-body-sm c-surface" style={{ lineHeight: 1.5 }}>
+              Active recall beats passive re-reading—try a quick 5-question quiz after finishing each chapter.
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   )

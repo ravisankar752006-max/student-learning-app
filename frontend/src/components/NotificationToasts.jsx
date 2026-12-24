@@ -58,7 +58,7 @@ export default function NotificationToasts({ notifications = [], onDismiss }) {
 
           <div className="lum-toast__foot">
             <span>{item.time || 'Just now'}</span>
-            <span>Illuminate Your Potential.</span>
+            <span>Illuminate Your Potential</span>
           </div>
         </div>
       ))}

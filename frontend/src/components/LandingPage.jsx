@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import LogoMark from './LogoMark.jsx'
+import { Upload, Sparkles, Target } from 'lucide-react'
 import LaptopScrollScene from './LaptopScrollScene.jsx'
 
 function clamp(v, min, max) {
@@ -244,7 +245,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                   color: '#b8b2c8',
                 }}
               >
-                Illuminate Your Potential.
+                Illuminate Your Potential
               </span>
             </span>
           </a>
@@ -404,7 +405,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
 
             <div ref={heroRef} className="pub-scroll-hero">
               <div className="pub-hero__eyebrow">
-                <span className="t-mono c-primary pub-hero__eyebrow-text">LUMETRIX — ILLUMINATE YOUR POTENTIAL.</span>
+                <span className="t-mono c-primary pub-hero__eyebrow-text">LUMETRIX — ILLUMINATE YOUR POTENTIAL</span>
               </div>
 
               <h1 id="pub-hero-heading" className="pub-hero__title balance">
@@ -412,9 +413,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
               </h1>
 
               <p className="pub-hero__lead">
-                A calm, structured workspace for school, college, university, and independent learners.
-                Upload PDF or TXT notes to extract focused summaries, organize your library, and revise
-                with clarity.
+                Upload your PDF or TXT notes to extract clear summaries, organize your library, and revise faster.
               </p>
 
               <div className="pub-hero__actions">
@@ -441,6 +440,33 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
                   Log in
                 </button>
               </p>
+
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                  marginTop: '24px',
+                }}
+              >
+                {['PDF & TXT Notes', 'Short & Detailed Views', 'Personal Study Library'].map((label) => (
+                  <span
+                    key={label}
+                    className="t-mono"
+                    style={{
+                      fontSize: '12px',
+                      padding: '6px 12px',
+                      borderRadius: '999px',
+                      border: '1px solid #ffffff',
+                      background: '#ffffff',
+                      color: '#a21caf',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <div ref={endRef} className="pub-scroll-end">
@@ -500,15 +526,19 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             </div>
 
             <ol className="pub-steps">
-              {STEPS.map((item) => (
-                <li key={item.step} className="pub-step">
-                  <span className="t-mono pub-step__num">{item.step}</span>
-                  <h3 className="t-headline-md c-surface">{item.title}</h3>
-                  <p className="t-body-md c-variant">
-                    {item.description}
-                  </p>
-                </li>
-              ))}
+              {STEPS.map((item, idx) => {
+                const StepIcon = idx === 0 ? Upload : idx === 1 ? Sparkles : Target
+                return (
+                  <li key={item.step} className="pub-step">
+                    <span className="t-mono pub-step__num">{item.step}</span>
+                    <StepIcon size={32} strokeWidth={1.75} style={{ color: '#e879f9', marginBottom: '10px' }} aria-hidden="true" />
+                    <h3 className="t-headline-md c-surface">{item.title}</h3>
+                    <p className="t-body-md c-variant">
+                      {item.description}
+                    </p>
+                  </li>
+                )
+              })}
             </ol>
           </div>
         </section>
@@ -558,7 +588,7 @@ export default function LandingPage({ onOpenLogin, onOpenSignup }) {
             <span className="t-title-md c-surface" style={{ letterSpacing: '0.1em', fontWeight: 800 }}>
               LUMETRI<span style={{ color: '#e879f9' }}>X</span>
             </span>
-            <span className="t-body-sm c-variant">— Illuminate Your Potential. · © 2026</span>
+            <span className="t-body-sm c-variant">- Illuminate Your Potential © 2026</span>
           </div>
 
           <div className="pub-footer__links">

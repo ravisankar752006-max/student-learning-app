@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react'
 /**
  * StrokeInterlockLogoPreloader — LUMETRIX Branded Web Intro
  * Animates the Lumetrix L-book spine, fanning pages, orbital swoosh, 4-point star,
- * wordmark ("LUMETRIX") and tagline ("Illuminate Your Potential."), then transitions into the app.
+ * wordmark ("LUMETRIX") and tagline ("Illuminate Your Potential"), then transitions into the app.
  */
 export default function StrokeInterlockLogoPreloader({
   height = 420,
@@ -38,7 +38,7 @@ export default function StrokeInterlockLogoPreloader({
       style={fullScreen ? undefined : { height: `${height}px` }}
       role="status"
       aria-live="polite"
-      aria-label="Loading LUMETRIX — Illuminate Your Potential."
+      aria-label="Loading LUMETRIX — Illuminate Your Potential"
     >
       <div className="intro-preloader__glow" aria-hidden="true" />
 
@@ -158,7 +158,7 @@ export default function StrokeInterlockLogoPreloader({
           </div>
           <div className="intro-preloader__tagline-row">
             <span className="intro-preloader__tagline-line" aria-hidden="true" />
-            <span className="intro-preloader__studio">Illuminate Your Potential.</span>
+            <span className="intro-preloader__studio">Illuminate Your Potential</span>
             <span className="intro-preloader__tagline-line" aria-hidden="true" />
           </div>
         </div>

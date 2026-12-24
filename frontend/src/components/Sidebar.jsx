@@ -1,11 +1,10 @@
 import {
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   House,
   LibraryBig,
   LogOut,
+  Menu,
   Network,
   Settings2,
   Sparkles,
@@ -131,7 +130,7 @@ export default function Sidebar({
                 <span style={{ color: '#FFFFFF' }}>LUMETRI</span>
                 <span style={{ color: '#E879F9' }}>X</span>
               </span>
-              <span className="g-brand__sub">Illuminate Your Potential.</span>
+              <span className="g-brand__sub">Illuminate Your Potential</span>
             </span>
           </button>
 
@@ -142,7 +141,7 @@ export default function Sidebar({
             aria-label={isExpanded ? 'Collapse navigation sidebar' : 'Expand navigation sidebar'}
             aria-expanded={isExpanded}
           >
-            {isExpanded ? <ChevronLeft size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
+            <Menu size={16} strokeWidth={2} />
           </button>
 
           <button

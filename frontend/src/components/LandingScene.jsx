@@ -214,7 +214,7 @@ export default function LandingScene({
         <div className="ls-stage" ref={stageRef} id="stage">
           <div className="ls-left">
             <div className="ls-hero" ref={heroRef} id="hero">
-              <div className="ls-eyebrow">● LUMETRIX · ILLUMINATE YOUR POTENTIAL.</div>
+              <div className="ls-eyebrow">● LUMETRIX · ILLUMINATE YOUR POTENTIAL</div>
               <h1>Turn dense study notes into clear understanding.</h1>
               <p>
                 A calm, structured workspace for school, college, university, and independent

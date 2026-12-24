@@ -1006,3 +1006,34 @@
   justify-content: center;
   box-shadow: 0 0 0 4px var(--surface);
 }
+
+/* Circular sidebar logo and avatar; pill/circle nav items */
+.g-brand__logo,
+.g-profile__avatar {
+  border-radius: 50% !important;
+}
+
+.g-nav__item {
+  border-radius: 999px !important;
+}
+
+/* Center all collapsed sidebar nav items */
+.g-sidebar:not(.is-expanded) .g-nav {
+  align-items: center;
+}
+
+.g-sidebar:not(.is-expanded) .g-nav__item {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.g-brand,
+.g-brand:hover,
+.g-brand__logo {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: none !important;
+}

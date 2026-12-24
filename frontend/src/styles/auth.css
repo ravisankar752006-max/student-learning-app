@@ -738,3 +738,22 @@
   border-color: rgba(255, 130, 130, 0.55);
   color: #ffd6d6;
 }
+
+/* Centered single-column login layout (no side animation) */
+.auth-page--centered {
+  grid-template-columns: 1fr !important;
+}
+
+.auth-page--centered .auth-topbar {
+  display: flex !important;
+}
+
+.auth-page--centered .auth-content {
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-brand__mark,
+.brand-mark {
+  border-radius: 50% !important;
+}

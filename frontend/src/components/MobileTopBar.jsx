@@ -94,7 +94,7 @@ export default function MobileTopBar({
                 color: 'var(--on-surface-variant)',
               }}
             >
-              Illuminate Your Potential.
+              Illuminate Your Potential
             </span>
           </span>
         </div>

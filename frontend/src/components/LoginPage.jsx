@@ -77,41 +77,10 @@ export default function LoginPage({
   }
 
   return (
-    <div className="auth-page auth-page--dark">
+    <div className="auth-page auth-page--dark auth-page--centered">
       <a href="#login-main" className="skip-link focus-ring">
         Skip to login form
       </a>
-
-      {/* Editorial left panel with interactive 3D Globe (desktop) */}
-      <aside className="auth-aside auth-aside--globe" aria-label="LUMETRIX overview">
-        <div className="auth-aside__top">
-          <button
-            type="button"
-            className="auth-brand focus-ring"
-            onClick={onBackLanding}
-            aria-label="Return to LUMETRIX landing page"
-          >
-            <span className="auth-brand__mark" aria-hidden="true">
-              <LogoMark size={24} />
-            </span>
-            <span className="brand__text">
-              <span className="t-title-md auth-aside__brand-name" style={{ letterSpacing: '0.12em', fontWeight: 800 }}>
-                LUMETRI<span style={{ color: '#e879f9' }}>X</span>
-              </span>
-              <span className="t-label-md auth-aside__brand-sub">Illuminate Your Potential.</span>
-            </span>
-          </button>
-        </div>
-
-        <AuthReadingAnimation />
-
-        <div className="auth-aside__footer">
-          <span className="t-mono auth-aside__eyebrow">FOCUSED ACADEMIC WORKSPACE</span>
-          <p className="t-body-sm auth-aside__lead">
-            Pick up right where your last study session left off — across every subject and term.
-          </p>
-        </div>
-      </aside>
 
       {/* Main form area */}
       <div className="auth-main">

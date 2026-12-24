@@ -64,7 +64,7 @@ function syncUrlForView(nextView, { replace = false } = {}) {
 }
 
 const VIEW_TITLES = {
-  landing: 'LUMETRIX — Illuminate Your Potential.',
+  landing: 'LUMETRIX — Illuminate Your Potential',
   login: 'Log In — LUMETRIX',
   signup: 'Create Account — LUMETRIX',
   dashboard: 'LUMETRIX — Dashboard',

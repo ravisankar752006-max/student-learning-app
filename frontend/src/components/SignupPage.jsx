@@ -116,7 +116,7 @@ export default function SignupPage({
               <span className="t-title-md auth-aside__brand-name" style={{ letterSpacing: '0.12em', fontWeight: 800 }}>
                 LUMETRI<span style={{ color: '#e879f9' }}>X</span>
               </span>
-              <span className="t-label-md auth-aside__brand-sub">Illuminate Your Potential.</span>
+              <span className="t-label-md auth-aside__brand-sub">Illuminate Your Potential</span>
             </span>
           </button>
         </div>

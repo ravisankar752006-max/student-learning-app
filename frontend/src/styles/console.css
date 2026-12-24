@@ -1400,42 +1400,11 @@
   gap: 14px;
 }
 
-.google-modal .c-input {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #ffffff !important;
-  caret-color: #f0abfc;
+/* Equal-height alignment for 3-column Notes Summarizer grid */
+.c-grid--inbox {
+  align-items: stretch !important;
 }
 
-.google-modal .c-input::placeholder {
-  color: rgba(255, 255, 255, 0.48);
-}
-
-.google-modal .c-input:focus {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #d946ef;
-  box-shadow: 0 0 0 2px rgba(217, 70, 239, 0.3);
-}
-
-.google-modal .btn--primary {
-  background: linear-gradient(135deg, #c026d3 0%, #7c3aed 100%);
-  color: #ffffff;
-  border: 1px solid rgba(232, 121, 249, 0.55);
-  box-shadow: 0 6px 20px rgba(192, 38, 211, 0.35);
-}
-
-.google-modal .btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #d946ef 0%, #8b5cf6 100%);
-}
-
-.google-modal .btn--secondary {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
-
-.google-modal .btn--secondary:hover:not(:disabled) {
-  background: rgba(217, 70, 239, 0.18);
-  border-color: rgba(232, 121, 249, 0.5);
-  color: #ffffff;
+.c-grid--inbox > .c-card {
+  height: 100%;
 }

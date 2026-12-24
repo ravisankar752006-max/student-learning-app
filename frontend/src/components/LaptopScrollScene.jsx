@@ -114,21 +114,9 @@ export default function LaptopScrollScene({ scrollProgressRef }) {
 
       const cur = scrollProgressRef?.current ?? 0
       const m = ease(clamp(cur / 0.4, 0, 1))
-      const kk = clamp((cur - 0.66) / 0.2, 0, 1)
-      const k = kk * (2 - kk)
-
-      let S
-      let Tx
-      let Ty
-      if (k > 0) {
-        S = Math.exp(lerp(Math.log(Math.max(0.01, SB)), Math.log(Math.max(0.01, SC)), k))
-        Tx = lerp(TBx, TCx, k)
-        Ty = lerp(TBy, TCy, k)
-      } else {
-        S = lerp(1, SB, m)
-        Tx = lerp(0, TBx, m)
-        Ty = lerp(0, TBy, m)
-      }
+      const S = lerp(1, SB, m)
+      const Tx = lerp(0, TBx, m)
+      const Ty = lerp(0, TBy, m)
 
       card.style.transform = `translate3d(${Tx.toFixed(2)}px, ${Ty.toFixed(2)}px, 0) scale(${S.toFixed(4)})`
 
