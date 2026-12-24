@@ -62,16 +62,18 @@ export default function GoogleLoginButton({ onSuccess, label = 'Continue with Go
         callback: handleCredentialResponse,
         auto_select: false,
         cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: true,
+        itp_support: true,
       })
+      const btnWidth = Math.min(400, Math.max(240, gsiBtnRef.current.offsetWidth || 360))
       gsiBtnRef.current.innerHTML = ''
       gsi.renderButton(gsiBtnRef.current, {
         type: 'standard',
-        theme: 'filled_black',
+        theme: 'outline',
         size: 'large',
         text: label.toLowerCase().includes('up') ? 'signup_with' : 'continue_with',
         shape: 'rectangular',
-        width: gsiBtnRef.current.offsetWidth || 380,
+        logo_alignment: 'left',
+        width: btnWidth,
       })
       try {
         gsi.prompt()
