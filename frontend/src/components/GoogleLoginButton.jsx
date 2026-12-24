@@ -4,7 +4,7 @@ import LogoMark from './LogoMark.jsx'
 
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-  '40135485471-7038shvr27rnto6oe058582k3lcm9l67.apps.googleusercontent.com'
+  '40135485471-ih2akm6nimrb3blnu94sbgtcdt3j507o.apps.googleusercontent.com'
 
 function GoogleIcon() {
   return (
