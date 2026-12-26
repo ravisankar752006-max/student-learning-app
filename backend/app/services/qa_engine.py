@@ -1,6 +1,7 @@
 """Note-grounded Question Answering engine using existing TF-IDF & NLP utilities."""
 
 import math
+import re
 
 from app.services.sentence_processor import tokenize_and_normalize_words
 from app.services.summarizer import (
@@ -64,6 +65,18 @@ def _cosine_overlap_score(
     return dot / (math.sqrt(q_norm_sq) * math.sqrt(s_norm_sq))
 
 
+_QA_META_RE = re.compile(
+    r"^(?:testing\s+note|test\s+note|note\s*:\s*this\s+(?:sample\s+)?document)\b"
+    r"|\b(?:summarizer\s+can\s+be\s+evaluated|for\s+testing\s+purposes)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_qa_meta_noise(sentence: str) -> bool:
+    """Exclude test/evaluation meta notes from student Q&A answers."""
+    return bool(_QA_META_RE.search(sentence.strip()))
+
+
 def answer_question_from_notes(
     document: dict,
     question: str,
@@ -108,7 +121,11 @@ def answer_question_from_notes(
     for tfidf_item in sentence_tfidf:
         idx = tfidf_item["index"]
         sentence = tfidf_item["sentence"]
-        if _is_heading_sentence(sentence) or not _is_summary_candidate(sentence):
+        if (
+            _is_heading_sentence(sentence)
+            or not _is_summary_candidate(sentence)
+            or _is_qa_meta_noise(sentence)
+        ):
             continue
 
         sent_tokens = set(by_index[idx]["tokens"])
@@ -170,7 +187,11 @@ def answer_question_from_notes(
 
     chosen_indices.sort()
     supporting = [_strip_leading_bullet(by_index[idx]["sentence"]) for idx in chosen_indices]
-    answer_text = " ".join(supporting)
+    # Format multi-sentence answers as structured bullet points instead of a single dense paragraph
+    if len(supporting) > 1:
+        answer_text = "\n".join(f"• {s}" for s in supporting)
+    else:
+        answer_text = supporting[0]
 
     return {
         "answer": answer_text,

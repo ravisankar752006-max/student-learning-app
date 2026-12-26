@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  CircleHelp,
   FileText,
   House,
   LibraryBig,
@@ -16,6 +17,7 @@ const MAIN_NAV_ITEMS = [
   { id: 'library', label: 'My Library', href: '#library', IconComponent: LibraryBig },
   { id: 'summarizer', label: 'Notes Summarizer', href: '#summarizer', IconComponent: FileText },
   { id: 'studio', label: 'AI Quiz & Studio', href: '#studio', IconComponent: Sparkles },
+  { id: 'doubt-chat', label: 'Doubt Clarification', href: '#doubt-chat', IconComponent: CircleHelp },
   { id: 'planner', label: 'Study Planner', href: '#planner', IconComponent: CalendarDays },
 ]
 

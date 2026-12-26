@@ -12,6 +12,7 @@ import NotificationToasts, {
   playNotificationSound,
 } from './components/NotificationToasts.jsx'
 import UserAvatar from './components/UserAvatar.jsx'
+import NavbarAIChat from './components/NavbarAIChat.jsx'
 import {
   NotesSummarizerView,
   LibraryView,
@@ -453,6 +454,20 @@ export default function App() {
           />
         )
 
+      case 'doubt-chat':
+        return (
+          <section className="section" aria-label="AI Doubt and Concept Clarification workspace">
+            <NavbarAIChat
+              mode="workspace"
+              isOpen
+              studioSession={studioSession}
+              onSessionChange={handleStudioSessionChange}
+              uploadedMaterials={uploadedMaterials}
+              onOpenStudio={() => navigateTo('studio')}
+            />
+          </section>
+        )
+
       case 'planner':
         return (
           <StudyPlannerView
@@ -641,6 +656,8 @@ export default function App() {
         onLogout={handleLogout}
         isLoggingOut={isLoggingOut}
         uploadedMaterials={uploadedMaterials}
+        studioSession={studioSession}
+        onStudioSessionChange={handleStudioSessionChange}
         user={currentUser}
         theme={theme}
         onToggleTheme={toggleTheme}

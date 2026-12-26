@@ -8,6 +8,7 @@ const SEARCHABLE_SECTIONS = [
   { id: 'library', label: 'My Library', keywords: 'library notes pdf files materials' },
   { id: 'summarizer', label: 'Notes Summarizer', keywords: 'summarize summary pdf txt upload' },
   { id: 'studio', label: 'AI Quiz & Studio', keywords: 'quiz practice test questions ai companion' },
+  { id: 'doubt-chat', label: 'Doubt Clarification', keywords: 'doubt clarification chat clarify concept pdf ask' },
   { id: 'planner', label: 'Study Planner', keywords: 'planner schedule tasks' },
   { id: 'profile', label: 'User Dashboard', keywords: 'profile account user details' },
 ]

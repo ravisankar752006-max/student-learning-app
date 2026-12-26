@@ -6,6 +6,7 @@ export const navItems = [
   { id: 'library', label: 'My Library', icon: 'library_books', href: '#library' },
   { id: 'summarizer', label: 'Notes Summarizer', icon: 'summarize', href: '#tools' },
   { id: 'studio', label: 'AI Quiz & Studio', icon: 'auto_awesome', href: '#studio' },
+  { id: 'doubt-chat', label: 'Doubt Clarification', icon: 'help', href: '#doubt-chat' },
   { id: 'planner', label: 'Study Planner', icon: 'calendar_today', href: '#tools' },
 ]
 
