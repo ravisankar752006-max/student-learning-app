@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+from urllib.parse import quote
 import httpx
 
 from app.services.auth_db import get_db_connection
@@ -93,13 +94,24 @@ def validate_password(password: str) -> None:
         )
 
 
+def _default_gmail_avatar_url(email: str) -> str:
+    """Return a default Google/Gmail profile avatar lookup URL for the user's email."""
+    cleaned = email.strip().lower()
+    return f"https://unavatar.io/google/{quote(cleaned, safe='')}?fallback=false"
+
+
 def _public_user(row: sqlite3.Row) -> dict:
     """Build a safe public user dictionary without exposing password_hash."""
+    email = str(row["email"])
+    keys = row.keys()
+    avatar_url = row["avatar_url"] if "avatar_url" in keys else None
     return {
         "id": int(row["id"]),
         "full_name": str(row["full_name"]),
-        "email": str(row["email"]),
+        "email": email,
         "created_at": str(row["created_at"]),
+        "avatar_url": str(avatar_url) if avatar_url else None,
+        "default_avatar_url": _default_gmail_avatar_url(email),
     }
 
 
@@ -192,7 +204,7 @@ def authenticate_user(
     with get_db_connection(db_path) as conn:
         row = conn.execute(
             """
-            SELECT id, full_name, email, password_hash, created_at
+            SELECT id, full_name, email, password_hash, avatar_url, created_at
             FROM users
             WHERE email = ?;
             """,
@@ -341,6 +353,7 @@ def get_user_by_token(
                 u.id,
                 u.full_name,
                 u.email,
+                u.avatar_url,
                 u.created_at,
                 s.expires_at,
                 s.revoked_at
@@ -383,3 +396,34 @@ def revoke_session(
             """,
             (revoked_at, token_digest),
         )
+
+
+def update_user_avatar(
+    user_id: int,
+    avatar_url: str | None,
+    db_path: Path | str | None = None,
+) -> tuple[dict, str | None]:
+    """Update a user's custom avatar URL (or None for Gmail default) and return (user, previous_url)."""
+    with get_db_connection(db_path) as conn:
+        existing = conn.execute(
+            "SELECT avatar_url FROM users WHERE id = ?;",
+            (user_id,),
+        ).fetchone()
+        if existing is None:
+            raise InvalidSessionError("User account no longer exists.")
+
+        previous_url = str(existing["avatar_url"]) if existing["avatar_url"] else None
+        conn.execute(
+            "UPDATE users SET avatar_url = ? WHERE id = ?;",
+            (avatar_url, user_id),
+        )
+        row = conn.execute(
+            """
+            SELECT id, full_name, email, avatar_url, created_at
+            FROM users
+            WHERE id = ?;
+            """,
+            (user_id,),
+        ).fetchone()
+
+    return _public_user(row), previous_url

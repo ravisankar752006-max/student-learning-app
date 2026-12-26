@@ -39,10 +39,16 @@ def _create_tables(conn: sqlite3.Connection) -> None:
             full_name TEXT NOT NULL,
             email TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
+            avatar_url TEXT,
             created_at TEXT NOT NULL
         );
         """
     )
+    existing_cols = {
+        row["name"] for row in conn.execute("PRAGMA table_info(users);").fetchall()
+    }
+    if "avatar_url" not in existing_cols:
+        conn.execute("ALTER TABLE users ADD COLUMN avatar_url TEXT;")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS auth_sessions (

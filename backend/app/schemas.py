@@ -82,6 +82,8 @@ class UserPublic(BaseModel):
     full_name: str
     email: str
     created_at: str
+    avatar_url: str | None = None
+    default_avatar_url: str | None = None
 
 
 class AuthResponse(BaseModel):

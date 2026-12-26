@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from './Icon.jsx'
+import UserAvatar from './UserAvatar.jsx'
 import LogoMark from './LogoMark.jsx'
 
 const SEARCHABLE_SECTIONS = [
@@ -16,6 +17,7 @@ export default function MobileTopBar({
   onOpen,
   onNavigate,
   uploadedMaterials = [],
+  user = null,
   theme = 'dark',
   onToggleTheme,
   notifications = [],
@@ -219,20 +221,20 @@ export default function MobileTopBar({
               type="button"
               className="icon-btn focus-ring"
               aria-label="User Dashboard"
+              title="Open Profile"
               onClick={() => {
                 setActivePopover(null)
                 onNavigate('profile')
               }}
               style={{
                 borderRadius: '50%',
-                background: 'var(--primary)',
-                color: 'var(--on-primary)',
-                fontWeight: 700,
-                fontSize: '13px',
+                padding: 0,
                 border: 'none',
+                background: 'transparent',
+                overflow: 'visible',
               }}
             >
-              <Icon name="person" size={18} />
+              <UserAvatar user={user} size={36} />
             </button>
 
             {activePopover === 'notifications' && (

@@ -1,5 +1,27 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 const TOKEN_KEY = 'studio_auth_token'
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
+const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+
+export function resolveAvatarUrl(url) {
+  if (!url) return null
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:')) {
+    return url
+  }
+  return `${API_BASE_URL}${url}`
+}
+
+export function validateAvatarFile(file) {
+  if (!file) return 'Please select an image file.'
+  if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+    return 'Unsupported image format. Please choose a PNG, JPG, WEBP, or GIF image.'
+  }
+  if (file.size === 0) return 'Selected image file is empty.'
+  if (file.size > MAX_AVATAR_BYTES) {
+    return 'Image exceeds the 5 MB limit. Please choose a smaller photo.'
+  }
+  return null
+}
 
 export function clearAuthTokens() {
   try {
@@ -210,4 +232,41 @@ export async function logoutUser() {
   } finally {
     clearAuthTokens()
   }
+}
+
+export async function uploadUserAvatar(file) {
+  const validationError = validateAvatarFile(file)
+  if (validationError) {
+    throw new Error(validationError)
+  }
+
+  const token = getStoredAuthToken()
+  if (!token) {
+    throw new Error('Please log in again to update your profile photo.')
+  }
+
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return requestAuthJson('/api/auth/profile/avatar', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: formData,
+  })
+}
+
+export async function removeUserAvatar() {
+  const token = getStoredAuthToken()
+  if (!token) {
+    throw new Error('Please log in again to reset your profile photo.')
+  }
+
+  return requestAuthJson('/api/auth/profile/avatar', {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
 }

@@ -11,13 +11,21 @@ import NotificationToasts, {
   getWebsiteUrlLabel,
   playNotificationSound,
 } from './components/NotificationToasts.jsx'
+import UserAvatar from './components/UserAvatar.jsx'
 import {
   NotesSummarizerView,
   LibraryView,
   StudyPlannerView,
   InteractiveStudioView,
 } from './components/WorkspaceViews.jsx'
-import { fetchCurrentUser, getStoredAuthToken, logoutUser } from './api/authApi.js'
+import {
+  fetchCurrentUser,
+  getStoredAuthToken,
+  logoutUser,
+  removeUserAvatar,
+  uploadUserAvatar,
+  validateAvatarFile,
+} from './api/authApi.js'
 import {
   addUserTask,
   createEmptyAnalytics,
@@ -100,6 +108,8 @@ export default function App() {
 
   const fileInputRef = useRef(null)
   const companionInputRef = useRef(null)
+  const avatarInputRef = useRef(null)
+  const [isUpdatingAvatar, setIsUpdatingAvatar] = useState(false)
 
   useEffect(() => {
     if (!authLoading) {
@@ -353,6 +363,63 @@ export default function App() {
     }
   }
 
+  const handleAvatarFileChange = async (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || isUpdatingAvatar) return
+
+    const validationError = validateAvatarFile(file)
+    if (validationError) {
+      pushNotification({
+        purpose: 'Profile Photo',
+        title: 'Invalid image',
+        message: validationError,
+      })
+      return
+    }
+
+    setIsUpdatingAvatar(true)
+    try {
+      const updatedUser = await uploadUserAvatar(file)
+      setCurrentUser(updatedUser)
+      pushNotification({
+        purpose: 'Profile Updated',
+        title: 'Profile photo saved',
+        message: 'Your new profile picture is now active across LUMETRIX.',
+      })
+    } catch (err) {
+      pushNotification({
+        purpose: 'Profile Photo',
+        title: 'Upload failed',
+        message: err.message || 'Could not upload your profile picture.',
+      })
+    } finally {
+      setIsUpdatingAvatar(false)
+    }
+  }
+
+  const handleResetAvatar = async () => {
+    if (!currentUser?.avatar_url || isUpdatingAvatar) return
+    setIsUpdatingAvatar(true)
+    try {
+      const updatedUser = await removeUserAvatar()
+      setCurrentUser(updatedUser)
+      pushNotification({
+        purpose: 'Profile Updated',
+        title: 'Reverted to Gmail default',
+        message: 'Your profile now uses your default Gmail avatar.',
+      })
+    } catch (err) {
+      pushNotification({
+        purpose: 'Profile Photo',
+        title: 'Reset failed',
+        message: err.message || 'Could not reset your profile picture.',
+      })
+    } finally {
+      setIsUpdatingAvatar(false)
+    }
+  }
+
   const renderWorkspace = () => {
     switch (activeSection) {
       case 'summarizer':
@@ -401,28 +468,45 @@ export default function App() {
           <section className="section" aria-labelledby="user-dashboard-heading" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gutter-lg)' }}>
             <div className="card" style={{ padding: 'var(--gutter-xl)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--gutter-md)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--gutter-md)' }}>
-                <div
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: '50%',
-                    background: 'var(--primary)',
-                    color: '#ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '20px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {(currentUser?.full_name || 'S').slice(0, 2).toUpperCase()}
-                </div>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  className="sr-only"
+                  aria-label="Upload profile picture"
+                  onChange={handleAvatarFileChange}
+                />
+                <UserAvatar
+                  user={currentUser}
+                  size={60}
+                  showAddBadge
+                  onAddClick={() => avatarInputRef.current?.click()}
+                  disabled={isUpdatingAvatar}
+                />
                 <div>
                   <span className="t-mono c-primary">USER DASHBOARD</span>
                   <h1 id="user-dashboard-heading" className="t-headline-md c-surface">
                     {currentUser?.full_name || 'Student'}
                   </h1>
                   <p className="t-body-sm c-variant">{currentUser?.email || 'The Learning Studio'}</p>
+                  {currentUser?.avatar_url && (
+                    <button
+                      type="button"
+                      className="t-label-md c-primary focus-ring"
+                      onClick={handleResetAvatar}
+                      disabled={isUpdatingAvatar}
+                      style={{
+                        marginTop: '4px',
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      Use Gmail default photo
+                    </button>
+                  )}
                 </div>
               </div>
               <button
@@ -557,6 +641,7 @@ export default function App() {
         onLogout={handleLogout}
         isLoggingOut={isLoggingOut}
         uploadedMaterials={uploadedMaterials}
+        user={currentUser}
         theme={theme}
         onToggleTheme={toggleTheme}
         notifications={notificationHistory}

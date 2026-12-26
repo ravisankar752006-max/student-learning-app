@@ -195,9 +195,35 @@
   transform: translateY(-50%);
   will-change: transform, opacity;
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .pub-scroll-hero {
-    top: 38%;
+    top: 30%;
+    left: 16px;
+    right: 16px;
+    max-width: none;
+    gap: 10px;
+  }
+  .pub-scroll-hero .pub-hero__title {
+    font-size: 31px;
+    line-height: 1.08;
+  }
+  .pub-scroll-hero .pub-hero__lead {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+  .pub-scroll-hero .pub-hero__eyebrow-text {
+    font-size: 11px;
+  }
+  .pub-scroll-hero .pub-hero__actions {
+    gap: 8px;
+  }
+  .pub-scroll-hero .pub-hero__actions .btn {
+    padding: 9px 14px;
+    font-size: 13.5px;
+  }
+  .pub-scroll-hero .pub-hero__pills,
+  .pub-scroll-hero .pub-hero__chips {
+    gap: 6px;
   }
 }
 
@@ -296,16 +322,20 @@
 }
 @media (max-width: 900px) {
   .laptop-scene {
-    grid-template-columns: 1fr;
-    grid-template-rows: 38vh auto;
-    align-content: start;
-    padding-top: 84px;
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 12px max(18px, 3svh);
+    gap: 0;
+  }
+  .laptop-scene__spacer {
+    display: none;
   }
   .laptop-scene__slot {
-    width: 92%;
-    justify-self: center;
-    align-self: start;
+    width: 96%;
+    max-height: 36svh;
+    align-self: center;
   }
 }
 
@@ -1091,11 +1121,16 @@
   }
   .pub-step {
     aspect-ratio: auto;
-    border-radius: 24px !important;
+    border-radius: 22px !important;
     padding: 28px 22px !important;
+  }
+  .pub-step::before {
+    border-radius: 22px;
+    border-width: 3px;
   }
   .pub-step__num {
     position: static;
+    align-self: center;
     margin-bottom: 10px;
   }
 }

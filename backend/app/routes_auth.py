@@ -1,6 +1,11 @@
-"""FastAPI authentication routes: register, login, current user, and logout."""
+"""FastAPI authentication routes: register, login, current user, avatar, and logout."""
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pathlib import Path
+import re
+import secrets
+
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.schemas import (
     AuthResponse,
@@ -13,6 +18,7 @@ from app.schemas import (
     RegisterRequest,
     UserPublic,
 )
+from app.services.auth_db import get_db_path
 from app.services.auth_service import (
     AuthValidationError,
     DuplicateEmailError,
@@ -23,10 +29,30 @@ from app.services.auth_service import (
     get_user_by_token,
     register_user,
     revoke_session,
+    update_user_avatar,
 )
 from app.services.otp_service import request_email_otp, verify_email_otp
 
+ALLOWED_AVATAR_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024
+SAFE_AVATAR_NAME_RE = re.compile(r"^user_\d+_[a-f0-9]{16}\.(?:png|jpg|jpeg|webp|gif)$")
+
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _get_avatars_dir() -> Path:
+    avatars_dir = get_db_path().parent / "avatars"
+    avatars_dir.mkdir(parents=True, exist_ok=True)
+    return avatars_dir
+
+
+def _delete_local_avatar_if_exists(avatar_url: str | None) -> None:
+    if not avatar_url or not avatar_url.startswith("/api/auth/avatar/"):
+        return
+    filename = avatar_url.rsplit("/", 1)[-1]
+    if not SAFE_AVATAR_NAME_RE.match(filename):
+        return
+    (_get_avatars_dir() / filename).unlink(missing_ok=True)
 
 
 def _extract_bearer_token(authorization: str | None = Header(default=None)) -> str:
@@ -222,3 +248,70 @@ def logout(token: str = Depends(_extract_bearer_token)) -> MessageResponse:
         ) from exc
 
     return MessageResponse(message="Logged out successfully.")
+
+
+@router.post("/profile/avatar", response_model=UserPublic)
+async def upload_profile_avatar(
+    file: UploadFile = File(...),
+    current_user: UserPublic = Depends(get_current_user),
+) -> UserPublic:
+    """Upload a custom profile picture for the authenticated user."""
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Missing image filename.")
+
+    extension = Path(file.filename).suffix.lower()
+    if extension not in ALLOWED_AVATAR_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image type. Please upload a PNG, JPG, WEBP, or GIF image.",
+        )
+
+    try:
+        content = await file.read(MAX_AVATAR_SIZE_BYTES + 1)
+    finally:
+        await file.close()
+
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded image file is empty.")
+    if len(content) > MAX_AVATAR_SIZE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Profile image exceeds the 5 MB maximum size limit.",
+        )
+
+    safe_filename = f"user_{current_user.id}_{secrets.token_hex(8)}{extension}"
+    (_get_avatars_dir() / safe_filename).write_bytes(content)
+
+    avatar_url = f"/api/auth/avatar/{safe_filename}"
+    updated_user, previous_url = update_user_avatar(
+        user_id=current_user.id,
+        avatar_url=avatar_url,
+    )
+    if previous_url and previous_url != avatar_url:
+        _delete_local_avatar_if_exists(previous_url)
+
+    return UserPublic(**updated_user)
+
+
+@router.delete("/profile/avatar", response_model=UserPublic)
+def reset_profile_avatar(
+    current_user: UserPublic = Depends(get_current_user),
+) -> UserPublic:
+    """Remove custom profile picture and revert to the user's default Gmail profile."""
+    updated_user, previous_url = update_user_avatar(
+        user_id=current_user.id,
+        avatar_url=None,
+    )
+    _delete_local_avatar_if_exists(previous_url)
+    return UserPublic(**updated_user)
+
+
+@router.get("/avatar/{filename}")
+def get_profile_avatar(filename: str) -> FileResponse:
+    """Serve a stored custom user profile picture."""
+    if not SAFE_AVATAR_NAME_RE.match(filename):
+        raise HTTPException(status_code=404, detail="Profile image not found.")
+    file_path = _get_avatars_dir() / filename
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Profile image not found.")
+    return FileResponse(file_path)
